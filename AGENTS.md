@@ -2,7 +2,7 @@
 
 This repo packages and distributes the **baseloop-gtm** Claude Code plugin: skills and the Baseloop MCP server declaration that together let users design, build, review, and diagnose automated GTM data workflows in Baseloop.
 
-This file is the canonical contributor instruction file. `CLAUDE.md` is a shim that includes this file and `plugins/baseloop-gtm/AGENTS.md` via `@file.md` directives (the plugin folder ships no `CLAUDE.md` of its own: the plugin directory warns on one). Both Claude Code and Codex resolve `@file.md` references at load time.
+This file is the canonical contributor instruction file. `CLAUDE.md` is a shim that includes this file and `docs/plugin-development.md` via `@file.md` directives (the plugin folder ships no `CLAUDE.md` or `AGENTS.md` of its own: the Claude plugin directory refuses a plugin that has one). Both Claude Code and Codex resolve `@file.md` references at load time.
 
 ## Working Agreement
 
@@ -21,7 +21,7 @@ docs/
   reference-sources/                Canonical source-of-truth for shared reference content.
   solutions/                        Captured workflow learnings (user-owned content).
   plans/                            Authoring artifacts (gitignored — never ship).
-plugins/baseloop-gtm/               The plugin itself (see plugin-level AGENTS.md).
+plugins/baseloop-gtm/               The plugin itself (see docs/plugin-development.md).
 plugins/baseloop-gtm-codex/         Generated Codex package (manifest, MCP config, skill mirror).
 scripts/
   references/sync.ts                Reference-duplication sync script.
@@ -51,6 +51,6 @@ Default to `mktemp -d` for per-run throwaway artifacts; `tests/.tmp/` for test s
 
 ## Authoring vs Runtime Context
 
-This file and `plugins/baseloop-gtm/AGENTS.md` shape **how contributors edit the plugin**. They do not ship with the installed plugin and have no effect at runtime — when a user runs a skill, their own AGENTS.md/CLAUDE.md is loaded, not this repo's.
+This file and `docs/plugin-development.md` shape **how contributors edit the plugin**. They do not ship with the installed plugin and have no effect at runtime — when a user runs a skill, their own AGENTS.md/CLAUDE.md is loaded, not this repo's.
 
 Behavioral rules that govern skill runtime behavior must live inside the skill itself — in `SKILL.md` or files under `references/`. When two or more skills share a behavioral rule, duplicate the guidance via the sync mechanism in `docs/reference-sources/`.
