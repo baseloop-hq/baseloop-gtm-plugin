@@ -1,11 +1,13 @@
 # Baseloop GTM Plugin Development
 
+Contributor notes for `plugins/baseloop-gtm/`. Paths below are relative to that folder unless they start with `plugins/`. This file lives outside the plugin folder because the Claude plugin directory refuses a plugin that ships an `AGENTS.md` or `CLAUDE.md` (v0.12.0, 2026-11-27); `tests/plugin-folder.test.ts` holds that rule.
+
 ## Structure
 
 ### Skills
 Each canonical skill is a directory under `skills/` with `SKILL.md` and its own `references/` (and optionally `assets/`). No cross-skill reference paths — every skill is self-contained. `../baseloop-gtm-codex/skills/` is a generated runtime mirror for Codex native plugin discovery; do not edit it directly. Run `bun run references:sync` after canonical skill/reference edits so the mirror stays in sync and excludes Claude-only skills.
 
-Codex installs from the sibling `plugins/baseloop-gtm-codex/`, not this directory. It lives outside this folder because the Claude plugin directory rejects a nested `.mcp.json`. Keep the Codex manifest at `plugins/baseloop-gtm-codex/.codex-plugin/plugin.json` and point the Codex marketplace source at `./plugins/baseloop-gtm-codex`; otherwise Codex will also discover this directory's Claude-compatible `skills/` tree and show duplicate, double-prefixed skills.
+Codex installs from the sibling `plugins/baseloop-gtm-codex/`, not the plugin folder. It lives outside this folder because the Claude plugin directory rejects a nested `.mcp.json`. Keep the Codex manifest at `plugins/baseloop-gtm-codex/.codex-plugin/plugin.json` and point the Codex marketplace source at `./plugins/baseloop-gtm-codex`; otherwise Codex will also discover the plugin folder's Claude-compatible `skills/` tree and show duplicate, double-prefixed skills.
 
 - `skills/baseloop-gtm/SKILL.md` — Root router, transport selection, domain mental model, design principles, critical rules. Shared foundation; `name: baseloop-gtm`.
 - `skills/baseloop-gtm/references/` — Loaded on demand by the root skill itself.
@@ -26,7 +28,7 @@ The Codex package is also what the OpenAI plugin directory (ChatGPT and Codex) t
 
 The OpenAI ZIP is not a plain copy of the Codex package: files under `scripts/package/openai-overrides/` replace the same paths at build time. The outbound campaign recipe (`use-case-outbound.md`) is replaced by a short note there, because OpenAI's skill scan refused `baseloop-gtm-plan` under "Spam mass abuse" with the full recipe and passed it without (2026-11-19). The committed Codex package and the Claude plugin keep the recipe.
 
-`README.md` in this directory is shown to users in the Claude plugin directory listing. Keep it written for someone installing the plugin; contributor notes belong in this file.
+`README.md` in the plugin folder is shown to users in the Claude plugin directory listing. Keep it written for someone installing the plugin; contributor notes belong in this file.
 
 Shared reference content (`pitfalls.md`, `error-patterns.md`, `workflow-patterns.md`) is duplicated per consuming skill via a sync mechanism — see `docs/reference-sources/README.md` at the repo root.
 
