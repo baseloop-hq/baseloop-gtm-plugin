@@ -14,6 +14,8 @@ Questions to the user follow the Interaction Method at the top of the `baseloop-
 
 First, load the `baseloop-gtm` start skill (in Claude Code: the Skill tool) unless it is loaded in this session. Do not go on without it: it holds what Baseloop is, the transport choice, the cheapest-first order, the cost rule and the rules that apply to every build.
 
+Before surveying the workspace or drafting any plan, load the `baseloop-gtm-plan` skill unless it is already loaded. This also applies to plan-only requests and when the user cannot answer questions. Follow its phases; this skill supplies the outbound recipe.
+
 This is the standard skill for the Outbound use case. One campaign's slice of accounts and the people to contact there, then reached, and logged in the CRM when the user chooses it. The user picks how to reach them: LinkedIn, email, a call list with mobile numbers, or no outreach, just the list. LinkedIn goes through a LinkedIn sequence in Baseloop, sent from the team's own connected accounts. Email goes through the team's connected email sequencer.
 
 ## What it never does
@@ -68,7 +70,7 @@ On LinkedIn the Result stays Listed: once a person has started the column, the S
 ## How to run it
 
 1. Read the core, [use-case-outbound.md](./references/use-case-outbound.md), before you plan or build. It holds the job, where Outbound stops, the topics to ask, the rules every campaign keeps and which files a request needs.
-2. Load the `baseloop-gtm-plan` skill now, unless it is loaded: never show a plan without it, because it reads each step's guide and cost from the product. Follow its phases. That skill holds the method: survey the workspace, ask the questions, show the short plan, hand over to the build. The topics come from the core. After the answers, read the files the table below names for this request, and no other file of this skill.
+2. Follow the already-loaded plan skill. The topics come from the core. After the answers, read the files the table below names for this request, and no other file of this skill.
 3. Present the plan and wait for the user.
 4. Build it with the `baseloop-gtm-build` skill: 1 row, 10 rows, and the full run only on approval.
 

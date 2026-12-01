@@ -28,3 +28,6 @@ docs/plans/
 
 # Local user-runtime config (when introduced)
 .baseloop-gtm/*.local.yaml
+
+# Behavioral eval reports stay local.
+evals/results/

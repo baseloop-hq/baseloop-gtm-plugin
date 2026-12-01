@@ -88,7 +88,7 @@ Before a change outside a build, say the table (or the sequence) and the change 
 For any value a row needs, reach for the earliest of these that can answer, and move on only when it has missed:
 
 1. **What the team already has.** The row's own columns, other tables in Baseloop, and the connected CRM. Reading them is free.
-2. **Baseloop's own data.** The waterfall actions (work email, mobile, person profile, company profile) carry a switch, `baseloopStep`, that checks Baseloop's own data before any provider. Leave it on.
+2. **Baseloop enrichment.** When the live action schema offers `baseloopStep`, the waterfall can run this step before additional providers. Preserve the current switch and check its availability and price through the product; do not assume it is available or free for every organization.
 3. **Premium providers.** The next steps of the same waterfall, or the team's own provider key, which spends no Baseloop credits.
 4. **AI research.** `parallel_research`, or `custom_ai_agent` with web search, for what no database holds. It costs the most per row, so it runs only where the cheaper steps found nothing and the row is worth it.
 

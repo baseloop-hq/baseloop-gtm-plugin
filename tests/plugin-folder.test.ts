@@ -10,6 +10,11 @@ const PLUGIN_ROOT = path.join(import.meta.dir, "..", "plugins", "baseloop-gtm")
 const REFUSED = /^(claude|claude\.local|agents)\.md$/i
 
 describe("Claude plugin folder", () => {
+  test("keeps behavioral cases and fixtures outside the installed plugin", async () => {
+    await expect(fs.access(path.join(PLUGIN_ROOT, "evals"))).rejects.toThrow()
+    await fs.access(path.join(PLUGIN_ROOT, "../../evals/baseloop-gtm/b1-linkedin-native/prompt.md"))
+  })
+
   test("ships no CLAUDE.md, AGENTS.md or .claude/rules", async () => {
     const entries = await fs.readdir(PLUGIN_ROOT, { recursive: true })
     const refused = entries.filter(

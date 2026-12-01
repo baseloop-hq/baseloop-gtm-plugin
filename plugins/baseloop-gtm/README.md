@@ -67,6 +67,20 @@ Enrichment and other paid steps spend your Baseloop credits. The skills test on 
 - **Handles personal data.** Workflows read and store names, work emails, phone numbers and CRM records in your Baseloop workspace. Tables, columns and rows your agent creates stay there until you delete them or close the account. Baseloop does not receive your conversation, only the tool calls your agent makes.
 - **Writes one local file, only on request.** If you ask the agent to save a workflow learning, it writes a Markdown note under `docs/solutions/` in your current project.
 
+## Business contact data: sources, lawful use and opt-out
+
+Workflows can process names, business emails, phone numbers and professional profiles.
+
+- **Sources.** Depending on the action and configuration, results come through Baseloop enrichment services, third-party enrichment providers, LinkedIn-related sources, and customer-connected CRMs or imported files. Freshness and verification depend on the action and its settings. The privacy policy describes data processing and retention.
+- **Lawful use.** For customer-controlled workspace data, Baseloop generally acts as a processor or service provider under the applicable customer agreement and data processing addendum. Customers must establish the appropriate lawful basis and meet the messaging rules that apply to their use. Availability of a contact does not by itself authorize outreach. The [privacy policy](https://baseloop.io/privacy-policy) explains Baseloop's processing and rights procedures.
+- **Rights and opt-out requests.** Contact **dpo@baseloop.io**, the address in the published privacy policy, to request access, correction or deletion, or to object to processing. For a customer's campaign, also use its unsubscribe or opt-out channel. These are requests handled under the policy, not a promise of automatic deletion or global suppression.
+
+### Outreach safeguards
+
+- The skills check do-not-contact and suppression information before campaign enrolment and treat a request to stop as an opt-out, not as a later follow-up.
+- Email is sent through the customer's connected sequencer, whose unsubscribe and suppression controls also apply.
+- The agent may configure a LinkedIn sequence and show sample messages, but a person enables and starts sending in Baseloop.
+
 ## More
 
 The same skills install in Codex and Gemini CLI: see the [repository README](https://github.com/baseloop-hq/baseloop-gtm-plugin#readme).

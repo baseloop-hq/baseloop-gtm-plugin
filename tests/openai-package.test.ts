@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { promises as fs } from "fs"
 import path from "path"
+import { stageOpenAiPackage } from "../scripts/package/openai"
 
 // Limits from https://developers.openai.com/plugins/deploy/submission. The OpenAI
 // plugin directory (ChatGPT and Codex) takes the Codex package as a ZIP upload.
@@ -33,60 +34,37 @@ function pngSize(buf: Buffer): { width: number; height: number } {
   return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) }
 }
 
-const OVERRIDES_ROOT = path.resolve(import.meta.dir, "..", "scripts", "package", "openai-overrides")
-const OUTBOUND_RECIPE = path.join("skills", "baseloop-gtm-outbound-outreach", "references", "use-case-outbound.md")
-
-async function listFiles(dir: string, prefix = ""): Promise<string[]> {
-  const entries = await fs.readdir(dir, { withFileTypes: true })
-  const nested = await Promise.all(
-    entries.map((entry) =>
-      entry.isDirectory() ? listFiles(path.join(dir, entry.name), path.join(prefix, entry.name)) : [path.join(prefix, entry.name)],
-    ),
-  )
-  return nested.flat()
-}
-
-describe("OpenAI build overrides", () => {
-  test("every override replaces a file the Codex package has", async () => {
-    const overrides = await listFiles(OVERRIDES_ROOT)
-    expect(overrides.length).toBeGreaterThan(0)
-    for (const relative of overrides) {
-      await fs.access(path.join(CODEX_PACKAGE_ROOT, relative))
-    }
-  })
-
-  // OpenAI's skill scan refused baseloop-gtm-plan under "Spam mass abuse" with the full recipe in the
-  // package and passed it with the recipe gone (2026-11-19). The note that stands in for it must stay a note.
-  test("the outbound campaign recipe is replaced by a short note", async () => {
-    const note = await fs.readFile(path.join(OVERRIDES_ROOT, OUTBOUND_RECIPE), "utf8")
-    const recipe = await fs.readFile(path.join(CODEX_PACKAGE_ROOT, OUTBOUND_RECIPE), "utf8")
-    expect(note.length).toBeLessThan(1500)
-    expect(recipe.length).toBeGreaterThan(note.length * 10)
-    expect(note).not.toMatch(/\bcold\b|first line|add_to_campaign/i)
-  })
-
-  // The recipe is split over the core and its `outbound-*.md` files. Each of them needs a note of its own,
-  // or the text the scan refused ships again under a new file name.
-  test("every outbound recipe and block file is replaced by a short note", async () => {
-    const references = path.join(path.dirname(OUTBOUND_RECIPE))
-    const files = (await fs.readdir(path.join(CODEX_PACKAGE_ROOT, references))).filter((name) => /^outbound-.*\.md$/.test(name))
-    expect(files.length).toBeGreaterThan(0)
-    for (const name of files) {
-      const note = await fs.readFile(path.join(OVERRIDES_ROOT, references, name), "utf8")
-      expect(note.length).toBeLessThan(400)
-      expect(note).not.toMatch(/\bcold\b|first line|add_to_campaign/i)
-    }
-  })
-
-  test("the note links only to files the package has", async () => {
-    const note = await fs.readFile(path.join(OVERRIDES_ROOT, OUTBOUND_RECIPE), "utf8")
-    // Relative links resolve next to the note; a recipe in another skill is named as skill `x`, file `y`.
-    const links = [...note.matchAll(/\]\(\.\/([^)]+)\)/g)].map((match) => path.join(path.dirname(OUTBOUND_RECIPE), match[1]))
-    const pointers = [...note.matchAll(/skill `([^`]+)`, file `([^`]+)`/g)].map((match) => path.join("skills", match[1], match[2]))
-    const targets = [...links, ...pointers]
-    expect(targets.length).toBeGreaterThan(0)
-    for (const target of targets) {
-      await fs.access(path.join(CODEX_PACKAGE_ROOT, target))
+describe("OpenAI restricted build", () => {
+  test("omits outbound rather than installing stubs or dangling skill routes", async () => {
+    const readme = await fs.readFile(path.resolve(import.meta.dir, "..", "plugins/baseloop-gtm/README.md"), "utf8")
+    const stage = await stageOpenAiPackage(CODEX_PACKAGE_ROOT, readme)
+    try {
+      const root = path.join(stage, "baseloop-gtm-codex")
+      const skills = await fs.readdir(path.join(root, "skills"))
+      expect(skills).toHaveLength(8)
+      expect(skills).not.toContain("baseloop-gtm-outbound-outreach")
+      const entries = await fs.readdir(root, { recursive: true })
+      expect(entries.some((entry) => entry.includes("evals"))).toBe(false)
+      expect(entries.some((entry) => path.basename(entry) === "messages.md")).toBe(false)
+      for (const entry of entries.filter((entry) => entry.endsWith(".md"))) {
+        const text = await fs.readFile(path.join(root, entry), "utf8")
+        expect(text).not.toContain("baseloop-gtm-outbound-outreach")
+        expect(text).not.toContain("This package does not include this part")
+        expect(text).not.toContain("messages.md")
+        if (path.basename(entry) === "SKILL.md") {
+          expect(text).toContain("## Package scope")
+          expect(text).toContain("Do not load an outbound skill")
+        }
+      }
+      const manifest = await readJson<Manifest>(path.join(root, ".codex-plugin/plugin.json"))
+      expect(manifest.description).toContain("8 skills")
+      expect(manifest.description).toContain("not included")
+      expect(manifest.interface.longDescription).not.toContain("add leads to campaigns")
+      expect(await fs.readFile(path.join(root, "README.md"), "utf8")).toContain("dpo@baseloop.io")
+      // Staging must not remove the full skill from normal Codex installations.
+      await fs.access(path.join(CODEX_PACKAGE_ROOT, "skills/baseloop-gtm-outbound-outreach/SKILL.md"))
+    } finally {
+      await fs.rm(stage, { recursive: true, force: true })
     }
   })
 })

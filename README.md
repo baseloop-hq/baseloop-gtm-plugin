@@ -110,3 +110,11 @@ See [`AGENTS.md`](./AGENTS.md) for the contributor working agreement.
 ## License
 
 [Baseloop Source-Available License](./LICENSE)
+
+## Data handling and package scope
+
+The [plugin README](./plugins/baseloop-gtm/README.md#business-contact-data-sources-lawful-use-and-opt-out) describes business-data sources, customer responsibilities and opt-out requests. Baseloop combines enrichment services with third-party providers and customer-connected sources.
+
+Claude and repository-based Codex installations include nine skills. The OpenAI-directory ZIP excludes outbound campaign planning and message drafting and contains eight skills. Directory approval is a separate review from the local package checks.
+
+Behavioral evals live outside the installed plugin. Run `bun run eval --case b1-linkedin-native --ablation none --runs 3 --trust-plugin` to exercise the native LinkedIn planning case with mock tools.
