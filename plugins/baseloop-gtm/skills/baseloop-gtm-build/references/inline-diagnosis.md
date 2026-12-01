@@ -1,11 +1,11 @@
 # Inline Diagnosis During Build
 
-When a field fails during Rung 1, fix it in place without abandoning the build. Two attempts max — escalate to `/baseloop-gtm-diagnose` if still broken.
+When a field fails in the 1-row run, fix it in place without abandoning the build. 2 attempts max: escalate to `/baseloop-gtm-diagnose` if still broken.
 
 ## Flow
 
-1. Read [error-patterns.md](./error-patterns.md) to load known error signatures.
-2. `get_row_details` with `fieldId` — read the `errorMessage` and `fullValue`.
+1. The known error signatures are in `error-patterns.md`: use the section that matches the error.
+2. `get_row_details` with `fieldId`: read the `errorMessage` and `fullValue`.
 3. Match against known patterns:
    - Config mismatch (property name, field mapping)
    - Upstream null (the referenced field has no value)
@@ -17,7 +17,7 @@ When a field fails during Rung 1, fix it in place without abandoning the build. 
 
 ## Rules
 
-- **Never re-run upstream fields that already have correct data.** AI fields are non-deterministic — re-running replaces good data with different data.
+- **Never re-run upstream fields that already have correct data.** AI fields are non-deterministic: re-running replaces good data with different data.
 - **Fix only the field whose configuration changed.** Ask: "Which field's configuration changed?" That's the one to re-run.
 - **After 2 fix attempts,** suggest the user run `/baseloop-gtm-diagnose` for a deeper investigation. Don't loop forever on the same field.
 - **Read `failureReasons` first.** `get_run_status` and `wait_for_run` return why rows failed, most common first; read it before opening rows. Retest a fix on a row that failed (`custom_range`, `selectedIds` with that row id, `skipCellsWithData: false`), not with `first_one`, which may pick a row that never failed.
@@ -29,6 +29,6 @@ When a field fails during Rung 1, fix it in place without abandoning the build. 
 Stop inline-fixing and hand off to `/baseloop-gtm-diagnose` when:
 
 - Same error after 2 `update_field` attempts.
-- Error is ambiguous — no clear match in error-patterns.md.
+- Error is ambiguous: no clear match in error-patterns.md.
 - Fix requires cross-table schema changes.
 - Auth/rate-limit issue requires user action outside Baseloop.

@@ -1,0 +1,286 @@
+{
+ "tools": [
+  {
+   "name": "get_current_user",
+   "description": "Get the currently authenticated user — returns name, email, user ID, and your fixed organization role (\"admin\" or \"member\") with the organization scopes it carries.",
+   "inputSchema": {
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "openWorldHint": false,
+    "orgScope": "user",
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "list_organizations",
+   "description": "List organizations the current user belongs to. If the user has multiple organizations, you should ask which one to use, then pass the chosen organizationId to org-scoped tool calls.",
+   "inputSchema": {
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "openWorldHint": false,
+    "orgScope": "user",
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "list_workspaces",
+   "description": "List the workspaces you have access to, with table counts, the creator (createdBy: userId, name, email; null when team-owned), your access level (myAccess) and the scopes that level carries (myScopes). To answer \"which workspaces did <person> create\", match createdBy.userId (or email) in the results; list_members maps names to ids. Workspace access is one of four levels: owner (full control, including sharing and deleting), edit (\"Can edit workflow\": tables, columns and everything below), contribute (\"Can edit rows\": rows, runs and views, but not table setup), and view (read only). myScopes is the authoritative answer to what you may do here (for example \"row:write\", \"field:write\", \"table:write\", \"workspace:share\"); myAccess is a human-readable label, never the gate. Use this to find workspace IDs for create_table and to check myScopes before mutating. For full table details, use list_tables instead.",
+   "inputSchema": {
+    "properties": {
+     "orgId": {
+      "description": "Organization ID (required for multi-org users). Use list_organizations to find IDs.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "orgId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "list_tables",
+   "description": "List the tables in workspaces you have access to, grouped by workspace. Returns table ID, name, emoji, row/field counts, the creator of each table and workspace (createdBy: userId, name, email; null when unknown), and per workspace your access level (myAccess) with the scopes it carries (myScopes). Workspace access is one of four levels: owner (full control, including sharing and deleting), edit (\"Can edit workflow\": tables, columns and everything below), contribute (\"Can edit rows\": rows, runs and views, but not table setup), and view (read only). myScopes is the authoritative answer to what you may do in that workspace (for example \"row:write\", \"field:write\", \"table:write\"); myAccess is a human-readable label, never the gate. Use this as the starting point to discover available data. Pass workspaceId to list one workspace, or query to find tables by name (case-insensitive contains), whenever you know either: a filtered listing is small and arrives whole, while the full listing of an org with many workspaces is compacted and costs a fetch_tool_result round trip to read. Note: in URLs, tables appear under the /lists/ path (e.g. /workspaces/.../lists/<tableId>/...).",
+   "inputSchema": {
+    "properties": {
+     "orgId": {
+      "description": "Organization ID (required for multi-org users). Use list_organizations to find IDs.",
+      "type": "string"
+     },
+     "query": {
+      "description": "Optional: only tables whose name contains this text (case-insensitive).",
+      "type": "string"
+     },
+     "workspaceId": {
+      "description": "Optional: only the tables of this workspace.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "orgId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "list_actions",
+   "description": "Read-only catalog of the column types a Baseloop table can hold. An action is a kind of table column (an enrichment, an AI step, an import or a sync) that the user can also add in the Baseloop app; this tool lists them and runs nothing. List all available actions that can be added to Baseloop tables. Returns action key, display name, description, provider, type, creationMethod, capabilities, canAccess, minimumPlan, featureDescription, lockedReason, requiresConnection, creditCostHint and ownKeyMetering (perRow, perRecordCreated or never: how rows on the customer's own key or account count toward the plan's fair-use limit, which get_credit_balance reports). The connection answer is three fields: connectionMode (required, optional or none), connectionPlatform when exactly one platform applies, and connectionStatus (connected or missing) for that platform. connectionMode \"optional\" means the action runs with no connection at all (on Baseloop credits, or as configured for an HTTP API account), so connectionStatus there only says whether the own-account path is available, never whether the action can run. connectionStatus \"connected\" means the org has an active account for that platform, not that every entitlement the action needs is present, so an own-account run can still fail on a record when that account lacks a required seat. requiresConnection is kept for existing MCP clients: its value is a platform key, the optional wording or the none wording, and connectionMode plus connectionPlatform is the current answer. Also returns allowedScheduleUnits and scheduleAccess for actions a column schedule can run, sourceCapabilities for non-action sources such as webhooks, beta/new/deprecation metadata, and guide availability. Actions with hasDetailedGuide=true include AI configuration guidance. Call get_action_schema to get the full guide before configuring. SOURCE-type actions must be created via create_table with sourceField, not via create_field.",
+   "inputSchema": {
+    "properties": {
+     "orgId": {
+      "description": "Organization ID (required for multi-org users). Use list_organizations to find IDs.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "orgId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "get_connected_platforms",
+   "description": "List connected integrations (e.g. HubSpot, LinkedIn, Google) for the organization. Returns platform ID, name, type, and connection status (a connection whose provider account is at its usage limit stays active and connected, with usageLimitReached true and the reason; only raising the limit in the provider's billing settings fixes it, and schedules it paused stay paused until the user resumes them). A connection with status unauthorized had its key rejected: the user fixes it with Update key on its Integrations row (Update credentials for ZoomInfo), which keeps every column using it; never suggest removing and re-adding it. An HTTP API account (type http_api) also returns its entry names, such as \"header:Authorization\" or \"query:api_key\", and allowedHost, the one host it sends to (null when not locked), never the values: match an account to the API by them. Also returns the full catalog of connectable platform types with their EXACT keys — use those keys verbatim when requesting integration setup for a platform that is not connected yet.",
+   "inputSchema": {
+    "properties": {
+     "orgId": {
+      "description": "Organization ID (required for multi-org users). Use list_organizations to find IDs.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "orgId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "get_credit_balance",
+   "description": "For a historical spend question, pass startDate and endDate: chatSpend then uses that date window for both organization and conversation totals. The balance, plan and ownKeyRuns remain current snapshots, not historical values. Call list_runs with the same dates for workflow costs; do not add chat conversation spend to its enclosing organization total. For questions about the organization's current plan, price or included credits, call this tool before consulting public pricing. An active legacy plan remains the organization's plan even if it is no longer advertised. subscriptionTerms reports stored subscription status, quantity and base price in currency minor units per billing interval, not an invoice total: discounts and tax are not included. A null basePrice means the price is unavailable here, including contracts billed outside Stripe; do not infer it from the public price list. This balance is a snapshot, not a reservation; chat and other work also spend it. When the user wants as much work as the balance permits, agree once on an up-to row count and budget, then execute within those ceilings. Do not repeatedly ask for a smaller count as the balance changes. Preserve the requested per-row result limit and dependent steps; report what was actually queued and completed. Check the org's remaining Baseloop credits, plan and the runs on its own keys (free under fair use up to the plan's monthly limit). Use list_runs for workflow-action spend and get_table_schema with fieldId for creditCost. On the new price list, chatSpend separately reports recorded chat credits: organization totals for the billing period (all time when no period exists), and all-time conversation totals when called inside chat. These overlapping totals must not be added together or attributed to one test. The current reply and delayed usage writes may be missing. Null chatSpend means its read was unavailable, not zero spend. Never call action-only spend the total cost of a build; report chat separately with its scope, or say it is unavailable. On the new price list it also names the monthly grant (remaining, amount, renewsAt; renewsAt is null when the plan ends with this grant, after a cancellation, so never promise a renewal then) and what is left in packs (purchasedRemaining); each pack's expiry is on the Usage page. renewalDate is the next billing day, when the plan's credits renew (monthly on the new price list, whatever the plan's interval); null when there is none or the plan ends first. ownKeyRuns covers the rows that ran on the customer's own key or account this period: used, the fair-use limit (allowance), remaining, resetsAt, and the rows past fair use with what they cost (unlimited on legacy plans). To the user these are runs on their keys under fair use, never 'own-key runs' or an 'allowance'. Use before proposing or running work that spends credits or runs on the customer's keys at scale, so the estimate can be compared against what is actually available. planChangesViaSupport is true when the picker refuses the org's plan changes (a paid plan on the earlier price list, or a deal billed outside Stripe): send those users to support@baseloop.io instead of the plan cards. Read-only: it cannot change plans or buy credits (send the user to Billing for that).",
+   "inputSchema": {
+    "properties": {
+     "endDate": {
+      "description": "Exclusive chat usage timestamp, ISO 8601 with timezone. Requires startDate. For Nov 9 through Nov 11, use midnight Nov 12 in the intended timezone.",
+      "type": "string"
+     },
+     "orgId": {
+      "description": "Organization ID (required for multi-org users). Use list_organizations to find IDs.",
+      "type": "string"
+     },
+     "startDate": {
+      "description": "Inclusive chat usage timestamp, ISO 8601 with timezone. Requires endDate. Omit both to keep the billing-period organization total and all-time conversation total.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "orgId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "list_outreach_senders",
+   "description": "List the organization's LinkedIn accounts that send its LinkedIn sequences: whether each is switched on, its health (healthy, paused, needs a reconnect, switched off; needs_reconnect with linkedInCheck true is a check LinkedIn asked for: the person does it on LinkedIn and sending picks up, no reconnect), its daily and weekly caps and what it used today, its timezone (where its daily caps reset), and how many senders the organization may switch on. A sender has no working hours: each sequence has its own (get_outreach_sequence), and each lead's step waits for its sequence's. In a sender's first 15 working days, counted from its first action (a step, a profile read, a withdrawal or an Inbox reply), rampUp gives the day and the lower caps it runs under today; before that first action rampUp.started is false and it runs at day one's caps. fullSync says whether Baseloop keeps all of the account's chats, which the Outreach page calls All chats (else Sequence chats only), so a teammate's chat with a lead is known; only the account's owner changes it, on the Outreach page. Use those two names with the user. Read-only: switching a sender on or off and changing its caps are done by a member on the Outreach page.",
+   "inputSchema": {
+    "properties": {
+     "orgId": {
+      "description": "Organization ID (required for multi-org users). Use list_organizations to find IDs.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "orgId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "openWorldHint": false,
+    "orgScope": "org",
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "list_outreach_sequences",
+   "description": "List the organization's LinkedIn sequences, newest first: each one's name, when a person switched it on (startedAt: null for one never switched on, which sends nothing and whose rows wait at its start), whether it is paused, its senders, how many rows are in each stage, and the tables feeding it that you can open. Use get_outreach_sequence for one sequence with its steps and variables.",
+   "inputSchema": {
+    "properties": {
+     "orgId": {
+      "description": "Organization ID (required for multi-org users). Use list_organizations to find IDs.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "orgId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "openWorldHint": false,
+    "orgScope": "org",
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "get_action_schema",
+   "description": "Read-only: describes how one column type from list_actions is configured. It saves and runs nothing. Get the full configuration schema for an action. Returns all input properties with types, defaults, and options. Dynamic properties are resolved and flattened for easier configuration. Pass tableId to receive auto-mapped defaults for field-selector properties; without it, those defaults are empty and the agent must map columns manually. Use list_actions first to find action keys. The action also reports creditCost for the supplied input, or its default configuration when input is omitted: amount, isFree and actionType, plus base where the action reserves more than it bills (the Custom AI Agent: base is the per-row price, amount the reservation); the shape get_table_schema reports for a saved field; or status unavailable. When creditCost.billing is present, it names the charged result unit, creditsPerUnit, maxUnitsPerRecord and zeroResultsCredits. amount is the maximum reservation per input record, not a fixed charge. Different defaults and saved limits can explain different amounts without a pricing discrepancy. ownKeyMetering says how rows on the customer's own key or account count toward the plan's fair-use limit (perRow, perRecordCreated or never); get_credit_balance reports the figures. canAccess, minimumPlan and lockedReason report plan eligibility, independently of connectionMode and creditCost. An optional connection or a credit quote does not grant access to a plan-restricted action. requiresConnection is kept for existing MCP clients: its value is a platform key, the optional wording or the none wording, and connectionMode plus connectionPlatform is the current answer.",
+   "inputSchema": {
+    "properties": {
+     "actionKey": {
+      "description": "The action key (e.g. \"custom_ai_agent\")",
+      "type": "string"
+     },
+     "input": {
+      "additionalProperties": true,
+      "description": "Planned action input for the creditCost quote, including pricing choices such as model, enableWebSearch, useOwnAPI or result limits. Omit for default pricing. This does not execute the action or change the returned schema defaults.",
+      "type": "object"
+     },
+     "orgId": {
+      "description": "Organization ID (required for multi-org users). Use list_organizations to find IDs.",
+      "type": "string"
+     },
+     "tableId": {
+      "description": "Table ID the action will run against. Pass this to receive auto-mapped column defaults for field-selector properties (e.g. email, firstName, linkedinUrl); when omitted, these properties return no default.",
+      "type": "string"
+     },
+     "viewId": {
+      "description": "Optional view ID. If omitted and tableId is provided, the default view is used.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "actionKey",
+     "orgId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "destructiveHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "resolve_action_options",
+   "description": "Read-only lookup of the choices for one configuration property of a column type, such as the entries of a dropdown. It changes nothing. Resolve dynamic options for an action property. Use this after get_action_schema to load dropdown options, searchable selects, and dynamic field configurations. Pass \"query\" to search/filter within dropdown options. Pass \"field\" as the property path (e.g. \"model\", \"system.outputFields-0.fieldType\"). For repeatable DynamicProperties, use indexed paths like \"ownAuth.providers.provider-0\" and \"ownAuth.providers.auth-0\". Flattened dynamic sub-property names returned by get_action_schema are also accepted. Pass \"input\" with the current form values so dependent fields resolve correctly. Pass \"tableId\" for actions that reference table fields. Pass \"viewId\" to scope dynamic options to a specific view; defaults to the table default view when tableId is provided.",
+   "inputSchema": {
+    "properties": {
+     "actionKey": {
+      "description": "The action key (e.g. \"custom_ai_agent\")",
+      "type": "string"
+     },
+     "field": {
+      "description": "Property path to resolve (e.g. \"model\", \"outputFields-0.fieldType\")",
+      "type": "string"
+     },
+     "input": {
+      "description": "Current form values — dynamic options may depend on other field values. In particular, connection-backed option fields (e.g. HubSpot \"associationType\"/\"fieldMapping\", or a provider \"searchTool\") resolve to an EMPTY/disabled list (placeholder like \"Connect HubSpot first\") until you include the relevant connection in input — pass \"auth\": \"<connectionId>\" (and any parent toggles like \"objectType\"/\"associatedObjectType\"/\"useOwnAPI\") so the options load.",
+      "type": "object"
+     },
+     "orgId": {
+      "description": "Organization ID (required for multi-org users). Use list_organizations to find IDs.",
+      "type": "string"
+     },
+     "query": {
+      "description": "Search query to filter dropdown options",
+      "type": "string"
+     },
+     "tableId": {
+      "description": "Table ID — needed for actions that reference table fields",
+      "type": "string"
+     },
+     "viewId": {
+      "description": "Optional view ID. If omitted and tableId is provided, the default view is used.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "actionKey",
+     "field",
+     "orgId"
+    ],
+    "type": "object"
+   },
+   "annotations": {
+    "costHint": "high",
+    "destructiveHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true
+   }
+  }
+ ]
+}

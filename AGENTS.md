@@ -9,7 +9,7 @@ This file is the canonical contributor instruction file. `CLAUDE.md` is a shim t
 - **Branching:** create a feature branch for any non-trivial change. Use conventional-commit prefixes (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`, `ci:`, `build:`, `perf:`, `revert:`) so release-please can classify changes correctly.
 - **Releases:** release-please owns versions across `plugin.json`, `marketplace.json`, and `plugins/baseloop-gtm-codex/.codex-plugin/plugin.json`. **Never hand-bump versions** in routine PRs.
 - **Test before push:** run `bun test` and `bun run release:validate` locally. CI will fail otherwise.
-- **Reference content:** edits to `pitfalls.md`, `error-patterns.md`, `workflow-patterns.md` go to `docs/reference-sources/<file>.md` first, then run `bun run references:sync`. Do not hand-edit per-skill copies under `plugins/baseloop-gtm/skills/*/references/<synced-file>.md`. CI fails on drift.
+- **Reference content:** edits to a shared reference file (any file listed in `docs/reference-sources/registry.json`: the area files, the rules files, the pitfalls and patterns files, `transport.md` and more) go to `docs/reference-sources/<file>.md` first, then run `bun run references:sync`. Do not hand-edit per-skill copies under `plugins/baseloop-gtm/skills/*/references/<synced-file>.md`. CI fails on drift.
 - **Safety:** never delete or overwrite user data. Avoid destructive commands.
 - **Character encoding:** identifiers (file names, agent names, skill names) ASCII only. Markdown tables pipe-delimited. Prose may use Unicode.
 

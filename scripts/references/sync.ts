@@ -3,7 +3,9 @@
  * Sync shared reference files from `docs/reference-sources/` into each
  * consuming skill's `references/` folder. Also injects the canonical
  * Interaction Method block between `<!-- INTERACTION-METHOD-START -->` and
- * `<!-- INTERACTION-METHOD-END -->` markers in every SKILL.md.
+ * `<!-- INTERACTION-METHOD-END -->` markers in every SKILL.md: the full block
+ * (`interaction-method.md`) in the start skill, a short pointer to it
+ * (`interaction-method-pointer.md`) in every other skill.
  *
  * Flags:
  *   --check   Exit non-zero if any consumer copy drifts from its source,
@@ -22,6 +24,10 @@ const SKILLS_DIR = path.join(REPO_ROOT, "plugins", "baseloop-gtm", "skills")
 const CODEX_SKILLS_DIR = path.join(REPO_ROOT, "plugins", "baseloop-gtm-codex", "skills")
 const REGISTRY_PATH = path.join(REF_SOURCES_DIR, "registry.json")
 const INTERACTION_METHOD_PATH = path.join(REF_SOURCES_DIR, "interaction-method.md")
+const INTERACTION_POINTER_PATH = path.join(REF_SOURCES_DIR, "interaction-method-pointer.md")
+// The start skill holds the full Interaction Method block. Every other skill
+// tells the agent to read the start skill first, so it holds a short pointer.
+const INTERACTION_FULL_BLOCK_SKILL = "baseloop-gtm"
 const INTERACTION_START = "<!-- INTERACTION-METHOD-START -->"
 const INTERACTION_END = "<!-- INTERACTION-METHOD-END -->"
 const CODEX_EXCLUDED_SKILLS = new Set(["update"])
@@ -138,7 +144,10 @@ async function syncSharedReferences(): Promise<void> {
 
 async function syncInteractionMethodBlocks(): Promise<void> {
   if (!(await pathExists(INTERACTION_METHOD_PATH))) return
-  const blockBody = (await fs.readFile(INTERACTION_METHOD_PATH, "utf8")).trim()
+  const fullBlock = (await fs.readFile(INTERACTION_METHOD_PATH, "utf8")).trim()
+  const pointerBlock = (await pathExists(INTERACTION_POINTER_PATH))
+    ? (await fs.readFile(INTERACTION_POINTER_PATH, "utf8")).trim()
+    : fullBlock
 
   const skillEntries = await fs.readdir(SKILLS_DIR, { withFileTypes: true })
   for (const entry of skillEntries) {
@@ -151,6 +160,7 @@ async function syncInteractionMethodBlocks(): Promise<void> {
     const endIdx = current.indexOf(INTERACTION_END)
     if (startIdx === -1 || endIdx === -1 || endIdx < startIdx) continue
 
+    const blockBody = entry.name === INTERACTION_FULL_BLOCK_SKILL ? fullBlock : pointerBlock
     const before = current.slice(0, startIdx + INTERACTION_START.length)
     const after = current.slice(endIdx)
     const expected = `${before}\n\n${blockBody}\n\n${after}`

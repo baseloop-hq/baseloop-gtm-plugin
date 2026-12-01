@@ -1,8 +1,8 @@
 # Baseloop GTM Plugin
 
-A plugin for [Baseloop](https://baseloop.io), the GTM data workflow platform. Build automated GTM workflows — sourcing, enrichment, qualification, CRM sync, autonomous end-to-end runs — through conversation in Claude Code, Codex, or Gemini CLI.
+A plugin for [Baseloop](https://baseloop.io), one tool for lead lists, enrichment and LinkedIn outreach. Build GTM workflows (lead lists, enrichment, qualification, CRM sync, LinkedIn outreach) through conversation in Claude Code, Codex, or Gemini CLI. Nothing sends until you approve.
 
-**Includes 5 skills, CLI-ready instructions, and MCP compatibility.**
+**Includes 9 skills, instructions for the Baseloop CLI, and MCP compatibility.**
 
 ## Install
 
@@ -37,7 +37,7 @@ codex
 # inside Codex: /plugins -> find Baseloop GTM -> Install -> restart codex
 ```
 
-After install, start from the Baseloop GTM skill. Codex may display the plugin namespace separately, so the root command appears as `/baseloop-gtm:baseloop-gtm`; the skill names are `baseloop-gtm`, `baseloop-gtm-plan`, `baseloop-gtm-build`, `baseloop-gtm-review`, and `baseloop-gtm-diagnose`.
+After install, start from the Baseloop GTM skill. Codex may display the plugin namespace separately, so the root command appears as `/baseloop-gtm:baseloop-gtm`; the 5 skills you call by name are `baseloop-gtm`, `baseloop-gtm-plan`, `baseloop-gtm-build`, `baseloop-gtm-review`, and `baseloop-gtm-diagnose`.
 
 ### Gemini CLI
 
@@ -80,11 +80,13 @@ bun run src/index.ts cleanup --target codex --dry-run
 
 | Skill | Purpose |
 |---|---|
-| `/baseloop-gtm` | Root router — choose workflow and transport |
+| `/baseloop-gtm` | Start here: answers questions about Baseloop, picks the right skill and the transport |
 | `/baseloop-gtm-plan` | Design a workflow architecture from a goal |
 | `/baseloop-gtm-build` | Build a planned workflow step by step |
 | `/baseloop-gtm-review` | Audit an existing workflow for pitfalls |
 | `/baseloop-gtm-diagnose` | Investigate and fix a failing field |
+
+The agent loads 4 more skills by itself when a task needs them, 1 for each standard use case: outbound outreach, person and company enrichment, inbound enrichment, score and route. The know-how for each part of Baseloop (sources, enrichment, outreach, CRM, AI research, tables) lives in files the skills read when a step needs it.
 
 Claude Code and Gemini show the commands above directly. Codex may present them under the Baseloop GTM plugin namespace.
 

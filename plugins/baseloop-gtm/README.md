@@ -1,15 +1,15 @@
 # Baseloop GTM
 
-Build lead lists, enrich them from 40+ providers and push them to your CRM or sequencer, by describing the play to your agent. The plugin connects [Baseloop](https://baseloop.io) and adds 5 skills that design, build, review and fix the workflow for you.
+Build lead lists, enrich them and set up LinkedIn outreach in Baseloop, by describing the workflow to your agent. Nothing sends until you approve. The plugin connects [Baseloop](https://baseloop.io) and adds 9 skills that design, build, review and fix the workflow for you.
 
 ## Example
 
 ```
 > Find Heads of Sales at B2B SaaS companies in Germany and the Netherlands,
-  get work email and mobile, then add them to my HeyReach campaign.
+  get work email and mobile, then add them to my LinkedIn sequence.
 
 ⏺ Plan (Baseloop GTM)
-  1 table · Find People → Waterfall Email → Waterfall Phone → Add to campaign
+  1 table · Find People → Waterfall Email → Waterfall Phone → Send to sequence
 
 ⏺ create_table "Heads of Sales · Europe"
   500 people imported
@@ -20,9 +20,12 @@ Build lead lists, enrich them from 40+ providers and push them to your CRM or se
   ... 8 more · 9 of 10 emails found
 
   490 rows left. Here is the credit estimate for the full run. Run it?
+
+⏺ Send to sequence "Heads of Sales · connect" · preview on 3 rows
+  The column is set up. Switch the sequence on in Baseloop when the texts are right.
 ```
 
-Your agent plans the workflow, builds it one step at a time and checks each step on 1 row, then 10, before it asks you to approve the full run.
+Your agent plans the workflow, builds it one step at a time and checks each step on 1 row, then 10, before it asks you to approve the full run. It sets up LinkedIn outreach and never starts it: you switch the sequence on.
 
 ## Install
 
@@ -38,15 +41,23 @@ Start with `/baseloop-gtm` and say what you want to build.
 
 | Skill | What it does |
 |---|---|
-| `/baseloop-gtm` | Start here. Picks the right skill for your request. |
+| `/baseloop-gtm` | Start here. Answers questions about Baseloop and picks the right skill for your request. |
 | `/baseloop-gtm-plan` | Designs a workflow from a goal: which tables, which steps, in what order. Changes nothing. |
 | `/baseloop-gtm-build` | Builds the workflow step by step and verifies each step before the next. |
 | `/baseloop-gtm-diagnose` | Finds why a column errors or data stops flowing, fixes it and checks the fix. |
 | `/baseloop-gtm-review` | Audits an existing workflow for known pitfalls, wasted credits and data-quality risks. Changes nothing. |
 
+Your agent loads the other 4 by itself when a task needs them:
+
+| Skills | What they hold |
+|---|---|
+| `baseloop-gtm-outbound-outreach`, `baseloop-gtm-person-and-company-enrichment`, `baseloop-gtm-inbound-enrichment`, `baseloop-gtm-score-and-route` | The 4 standard use cases. Each says what it needs from you, what it reads, what it writes and what it never does. |
+
+The know-how for each part of Baseloop (sources, enrichment, outreach, CRM, AI research, tables) lives in files the 5 skills above read when a step needs it.
+
 ## Credits and approvals
 
-Enrichment and other paid steps spend your workspace's Baseloop credits. The skills test on 1 row and then 10 before anything larger, and a full run starts only after you approve it with the row count and a credit estimate in front of you. Deleting existing data always asks first.
+Enrichment and other paid steps spend your Baseloop credits. The skills test on 1 row and then 10 before anything larger, and a full run starts only after you approve it with the row count and a credit estimate in front of you. Deleting existing data always asks first. LinkedIn outreach is sent from the LinkedIn accounts you connect, and only after you switch a sequence on in Baseloop.
 
 ## What it runs, sends and stores
 

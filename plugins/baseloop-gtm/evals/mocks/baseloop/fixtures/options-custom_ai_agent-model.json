@@ -1,0 +1,61 @@
+{
+  "defaultValue": "gpt-4o-mini",
+  "disabled": false,
+  "options": [
+    {
+      "badge": "~0.5",
+      "description": "Lowest cost GPT-4o model",
+      "label": "GPT-4o Mini",
+      "value": "gpt-4o-mini"
+    },
+    {
+      "badge": "~1",
+      "description": "Cost-effective all-around model",
+      "label": "GPT-4o",
+      "value": "gpt-4o"
+    },
+    {
+      "badge": "~0.5",
+      "description": "Lowest cost GPT-5.4",
+      "label": "GPT-5.4 Nano",
+      "value": "gpt-5.4-nano"
+    },
+    {
+      "badge": "~0.5",
+      "description": "Fast, efficient GPT-5.4",
+      "label": "GPT-5.4 Mini",
+      "value": "gpt-5.4-mini"
+    },
+    {
+      "badge": "~1.5",
+      "description": "Affordable GPT-5.4",
+      "label": "GPT-5.4",
+      "value": "gpt-5.4"
+    },
+    {
+      "badge": "~0.5",
+      "description": "Cost-sensitive GPT-5.6",
+      "label": "GPT-5.6 Luna",
+      "value": "gpt-5.6-luna"
+    },
+    {
+      "badge": "~1.5",
+      "description": "Balanced GPT-5.6",
+      "label": "GPT-5.6 Terra",
+      "value": "gpt-5.6-terra"
+    },
+    {
+      "badge": "~0.5",
+      "description": "Lowest cost GPT-6",
+      "label": "GPT-6 Luna",
+      "value": "gpt-6-luna"
+    },
+    {
+      "badge": "~1.5",
+      "description": "Near-flagship GPT-6 at lower cost",
+      "label": "GPT-6.1 Sol",
+      "value": "gpt-6.1-sol"
+    }
+  ],
+  "placeholder": "Select a model"
+}

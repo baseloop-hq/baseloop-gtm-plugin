@@ -34,7 +34,7 @@ function pngSize(buf: Buffer): { width: number; height: number } {
 }
 
 const OVERRIDES_ROOT = path.resolve(import.meta.dir, "..", "scripts", "package", "openai-overrides")
-const OUTBOUND_RECIPE = path.join("skills", "baseloop-gtm-plan", "references", "use-case-outbound.md")
+const OUTBOUND_RECIPE = path.join("skills", "baseloop-gtm-outbound-outreach", "references", "use-case-outbound.md")
 
 async function listFiles(dir: string, prefix = ""): Promise<string[]> {
   const entries = await fs.readdir(dir, { withFileTypes: true })
@@ -65,12 +65,28 @@ describe("OpenAI build overrides", () => {
     expect(note).not.toMatch(/\bcold\b|first line|add_to_campaign/i)
   })
 
+  // The recipe is split over the core and its `outbound-*.md` files. Each of them needs a note of its own,
+  // or the text the scan refused ships again under a new file name.
+  test("every outbound recipe and block file is replaced by a short note", async () => {
+    const references = path.join(path.dirname(OUTBOUND_RECIPE))
+    const files = (await fs.readdir(path.join(CODEX_PACKAGE_ROOT, references))).filter((name) => /^outbound-.*\.md$/.test(name))
+    expect(files.length).toBeGreaterThan(0)
+    for (const name of files) {
+      const note = await fs.readFile(path.join(OVERRIDES_ROOT, references, name), "utf8")
+      expect(note.length).toBeLessThan(400)
+      expect(note).not.toMatch(/\bcold\b|first line|add_to_campaign/i)
+    }
+  })
+
   test("the note links only to files the package has", async () => {
     const note = await fs.readFile(path.join(OVERRIDES_ROOT, OUTBOUND_RECIPE), "utf8")
-    const links = [...note.matchAll(/\]\(\.\/([^)]+)\)/g)].map((match) => match[1])
-    expect(links.length).toBeGreaterThan(0)
-    for (const link of links) {
-      await fs.access(path.join(CODEX_PACKAGE_ROOT, path.dirname(OUTBOUND_RECIPE), link))
+    // Relative links resolve next to the note; a recipe in another skill is named as skill `x`, file `y`.
+    const links = [...note.matchAll(/\]\(\.\/([^)]+)\)/g)].map((match) => path.join(path.dirname(OUTBOUND_RECIPE), match[1]))
+    const pointers = [...note.matchAll(/skill `([^`]+)`, file `([^`]+)`/g)].map((match) => path.join("skills", match[1], match[2]))
+    const targets = [...links, ...pointers]
+    expect(targets.length).toBeGreaterThan(0)
+    for (const target of targets) {
+      await fs.access(path.join(CODEX_PACKAGE_ROOT, target))
     }
   })
 })

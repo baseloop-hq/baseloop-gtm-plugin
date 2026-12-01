@@ -4,7 +4,23 @@
 
 Error signatures observed in Baseloop workflow runs, mapped to root causes and fix procedures. Each entry shows what Baseloop tool calls reveal, why it happened, and how to resolve it.
 
-**For preventive guidance** (how to avoid errors when building), see [pitfalls.md](./pitfalls.md).
+## Contents
+
+- Action receives display output ("Found", "Sent") instead of actual data
+- Cell status "failed" with empty or generic errorMessage
+- All rows failed in a run
+- Send to Table creates 0 rows in destination
+- Formula returns error or unexpected value
+- Custom AI Agent returns empty, null, or irrelevant output
+- HubSpot create/update silently ignores fields
+- Run hangs (processing for >5 minutes on small batch)
+- `run_field` returns `RUN_IN_PROGRESS` (409)
+- autoRunCondition prevents field from executing
+- Filter or autoRunCondition uses wrong AND/OR combinator
+- Extraction field returns null despite action succeeding
+- Enrichment returns partial or no data
+
+**For preventive guidance** (how to avoid errors when building), see `pitfalls.md`.
 
 ---
 
@@ -12,7 +28,7 @@ Error signatures observed in Baseloop workflow runs, mapped to root causes and f
 
 **Seen in:** HubSpot Update rejects recordId. HTTP Request sends `"Found"` or `"Sent"` in the body. Downstream action receives a status string instead of a data value.
 
-**Root cause:** `{{field_name}}` resolves to display output, not `fullValue`. See SKILL.md "Action output vs fullValue" for the full explanation.
+**Root cause:** `{{field_name}}` resolves to display output, not `fullValue`. `extraction-fields.md` has the full explanation.
 
 **Diagnosis:**
 1. `get_row_details` with fieldId on the failing field — check what value was received
@@ -239,7 +255,7 @@ Use the action's current `get_action_schema` guide and observed Rung 1/Rung 2 ru
 1. Using AND when OR is needed: e.g., `Country = "USA" AND Country = "Canada"` — impossible, no row matches both
 2. Using OR when AND is needed: e.g., `Status = "Active" OR ICP Score > 80` — too permissive
 3. An update sent only the new rule: a field has exactly one `autoRunCondition`, and `update_field` replaces it whole, so the rules it left out are gone. Groups nest one level deep.
-4. Wrong operator name: using a display label instead of the operator name. See full operator reference in [pitfalls.md](./pitfalls.md#available-operators-for-filters-and-autorunconditions).
+4. Wrong operator name: using a display label instead of the operator name. See full operator reference in `pitfalls-tables.md`, under "Available operators for filters and autoRunConditions".
 
 **Diagnosis:**
 1. `get_table_schema` with the field's `fieldId`: read the `autoRunCondition`. Check `combinator` value at each level.
@@ -249,7 +265,7 @@ Use the action's current `get_action_schema` guide and observed Rung 1/Rung 2 ru
 **Fix:**
 - Wrong combinator: `update_field` — flip "and" to "or" or vice versa
 - Missing rules: read the current condition (`get_table_schema` with `fieldId`) and send every existing rule back plus the new one in one `update_field`; for OR logic set `combinator: "or"` or nest one `or` group
-- Wrong operator: replace with valid operator name (see [pitfalls.md](./pitfalls.md#available-operators-for-filters-and-autorunconditions))
+- Wrong operator: replace with valid operator name (see `pitfalls-tables.md`, under "Available operators for filters and autoRunConditions")
 - Re-run after fixing with `custom_range`, the affected row IDs and `skipCellsWithData: false` (allowed on named rows)
 
 ---
@@ -292,7 +308,7 @@ Use the action's current `get_action_schema` guide and observed Rung 1/Rung 2 ru
 3. Try a different row -- if it works, the issue is data quality on the failing row
 
 **Fix:**
-- Bad input: add an upstream step to find or validate the LinkedIn URL before enrichment
+- Bad input: add an upstream step to find or validate the LinkedIn URL before enrichment, or replace the column with Find person profile (`waterfall_contact_enrichment`, which also works from an email or a name with a company) or Find company profile (`waterfall_company_enrichment`, which also works from a domain)
 - Email or phone needed: add `waterfall_email_enrichment` or `waterfall_phone_enrichment`
 - Provider issue: wait and re-run
 - Sparse data: this is expected for some profiles -- no fix needed, just gate downstream fields on the specific field they need

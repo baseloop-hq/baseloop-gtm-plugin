@@ -55,13 +55,13 @@ export async function getBaseloopGtmCounts(pluginDir: string = PLUGIN_DIR): Prom
 
 export function buildBaseloopGtmDescription(counts: PluginCounts): string {
   return (
-    `Build lead lists, enrich them from 40+ providers and launch LinkedIn outreach in Baseloop, in plain language. ${counts.skills} skills that design, build, review and fix your GTM workflows.`
+    `Build lead lists, enrich them and set up LinkedIn outreach in Baseloop, in plain language. ${counts.skills} skills that design, build, review and fix your GTM workflows.`
   )
 }
 
 export function buildBaseloopGtmMarketplaceDescription(counts: PluginCounts): string {
   return (
-    `Build lead lists, enrich them and launch LinkedIn outreach in Baseloop with ${counts.skills} skills.`
+    `Build lead lists, enrich them and set up LinkedIn outreach in Baseloop with ${counts.skills} skills.`
   )
 }
 

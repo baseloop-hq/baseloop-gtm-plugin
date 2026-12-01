@@ -1,12 +1,16 @@
+<!-- SYNC SOURCE: docs/reference-sources/extraction-fields.md. Run `bun run references:sync` to refresh. Do not edit directly. -->
+
 # Nested Data Rule: Inline Paths and Extraction Fields
+
+How to read a value out of an action's result: an inline path, or an extraction field when the value must be a column. Read it for a question about reading a value out of a result, after the 1-row run and before any nested reference, and when a value read from a result comes back empty or wrong.
 
 **Never reference nested action data before observing it.** The action's real response shape is not knowable from documentation alone. A wrong path resolves to an empty value silently, with no error, so a guessed path fails later and quietly.
 
-## The observation protocol (mandatory, unchanged)
+## The observation protocol (mandatory)
 
 For every action that produces structured output (HubSpot Lookup, `baseloop_send_http_request`, enrichment, AI agents, `lookup_single_record`, email finders, etc.):
 
-1. Create the action field in Step 3. Do NOT wire references to its nested data yet.
+1. Create the action field. Do NOT wire references to its nested data yet.
 2. At Rung 1 (first run on 1 row), inspect the `fullValue` with `get_row_details` using the action field's `fieldId`.
 3. Derive paths from the actual JSON structure you see, never from documentation or assumption.
 
@@ -37,7 +41,7 @@ Create a data extraction field with `create_field` only when one of these holds:
 
 Set:
 
-- `type: "text"`, **always**. Non-text types silently coerce or reject values. This is the #1 silent data-loss mistake.
+- `type: "text"`, **always**, never the source field's type (`create_field` creates extraction columns as text). An older extraction column of another type silently coerces or rejects values: change it to text with `update_field`, and recreate it only where that is refused.
 - `extractorFieldId`: the action field's ID.
 - `extractionPath`: a JMESPath expression derived from real data, never guessed.
 
