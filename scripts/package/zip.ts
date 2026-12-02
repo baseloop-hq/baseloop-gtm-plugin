@@ -18,17 +18,13 @@
  *
  * Output: dist/baseloop-gtm-openai-<version>.zip
  *
- * The OpenAI build is the Codex package with the files under
- * scripts/package/openai-overrides/ laid over it, path for path. An override
- * may only replace a file the package already has. Today there is one: the
- * outbound campaign recipe, which OpenAI's skill scan refuses under its
- * "Spam mass abuse" policy, is replaced by a short note. Codex installs from
- * the repository are not affected: they read the package as committed.
+ * The OpenAI build excludes the outbound skill and states its narrower scope.
+ * Repository-based Codex and Claude installs keep all nine skills.
  */
 import { promises as fs } from "fs"
-import os from "os"
 import path from "path"
 import { spawn } from "child_process"
+import { stageOpenAiPackage } from "./openai"
 
 const REPO_ROOT = path.resolve(import.meta.dir, "..", "..")
 const OPENAI = process.argv.includes("--openai")
@@ -40,7 +36,6 @@ const PLUGIN_MANIFEST = OPENAI
   ? path.join(PLUGIN_DIR, ".codex-plugin", "plugin.json")
   : path.join(PLUGIN_DIR, ".claude-plugin", "plugin.json")
 const DIST_DIR = path.join(REPO_ROOT, "dist")
-const OPENAI_OVERRIDES_DIR = path.join(REPO_ROOT, "scripts", "package", "openai-overrides")
 
 async function readVersion(): Promise<string> {
   const manifest = JSON.parse(await fs.readFile(PLUGIN_MANIFEST, "utf8")) as { version: string }
@@ -48,35 +43,6 @@ async function readVersion(): Promise<string> {
     throw new Error(`No version in ${PLUGIN_MANIFEST}`)
   }
   return manifest.version
-}
-
-async function listFiles(dir: string, prefix = ""): Promise<string[]> {
-  const entries = await fs.readdir(dir, { withFileTypes: true })
-  const files = await Promise.all(
-    entries.map((entry) => {
-      const relative = path.join(prefix, entry.name)
-      return entry.isDirectory() ? listFiles(path.join(dir, entry.name), relative) : Promise.resolve([relative])
-    }),
-  )
-  return files.flat()
-}
-
-/** Copies the Codex package to a temp folder and lays the OpenAI overrides over it. Returns the folder holding the copy. */
-async function stageOpenAiPackage(): Promise<string> {
-  const stageParent = await fs.mkdtemp(path.join(os.tmpdir(), "baseloop-gtm-openai-"))
-  const staged = path.join(stageParent, PLUGIN_DIR_NAME)
-  await fs.cp(PLUGIN_DIR, staged, { recursive: true })
-  for (const relative of await listFiles(OPENAI_OVERRIDES_DIR)) {
-    const target = path.join(staged, relative)
-    try {
-      await fs.access(target)
-    } catch {
-      throw new Error(`OpenAI override ${relative} replaces no file in ${PLUGIN_DIR_NAME}`)
-    }
-    await fs.copyFile(path.join(OPENAI_OVERRIDES_DIR, relative), target)
-    console.log(`  override: ${relative}`)
-  }
-  return stageParent
 }
 
 function runZip(zipPath: string, cwd: string): Promise<void> {
@@ -117,7 +83,9 @@ try {
 }
 
 console.log(`Packaging ${PLUGIN_DIR_NAME} v${version}...`)
-const stageParent = OPENAI ? await stageOpenAiPackage() : null
+const stageParent = OPENAI
+  ? await stageOpenAiPackage(PLUGIN_DIR, await fs.readFile(path.join(PLUGIN_PARENT, "baseloop-gtm", "README.md"), "utf8"))
+  : null
 try {
   await runZip(zipPath, stageParent ?? PLUGIN_PARENT)
 } finally {

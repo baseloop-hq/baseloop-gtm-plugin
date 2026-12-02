@@ -2,14 +2,14 @@
 
 This repo packages and distributes the **baseloop-gtm** Claude Code plugin: skills and the Baseloop MCP server declaration that together let users design, build, review, and diagnose automated GTM data workflows in Baseloop.
 
-This file is the canonical contributor instruction file. `CLAUDE.md` is a shim that includes this file and `docs/plugin-development.md` via `@file.md` directives (the plugin folder ships no `CLAUDE.md` or `AGENTS.md` of its own: the Claude plugin directory refuses a plugin that has one). Both Claude Code and Codex resolve `@file.md` references at load time.
+This file is the canonical contributor instruction file. `CLAUDE.md` is a shim that includes this file and `docs/plugin-development.md` via `@file.md` directives (the plugin folder ships no `CLAUDE.md` or `AGENTS.md` of its own). Both Claude Code and Codex resolve `@file.md` references at load time.
 
 ## Working Agreement
 
 - **Branching:** create a feature branch for any non-trivial change. Use conventional-commit prefixes (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `test:`, `ci:`, `build:`, `perf:`, `revert:`) so release-please can classify changes correctly.
 - **Releases:** release-please owns versions across `plugin.json`, `marketplace.json`, and `plugins/baseloop-gtm-codex/.codex-plugin/plugin.json`. **Never hand-bump versions** in routine PRs.
 - **Test before push:** run `bun test` and `bun run release:validate` locally. CI will fail otherwise.
-- **Reference content:** edits to `pitfalls.md`, `error-patterns.md`, `workflow-patterns.md` go to `docs/reference-sources/<file>.md` first, then run `bun run references:sync`. Do not hand-edit per-skill copies under `plugins/baseloop-gtm/skills/*/references/<synced-file>.md`. CI fails on drift.
+- **Reference content:** edits to a shared reference file (any file listed in `docs/reference-sources/registry.json`: the area files, the rules files, the pitfalls and patterns files, `transport.md` and more) go to `docs/reference-sources/<file>.md` first, then run `bun run references:sync`. Do not hand-edit per-skill copies under `plugins/baseloop-gtm/skills/*/references/<synced-file>.md`. CI fails on drift.
 - **Safety:** never delete or overwrite user data. Avoid destructive commands.
 - **Character encoding:** identifiers (file names, agent names, skill names) ASCII only. Markdown tables pipe-delimited. Prose may use Unicode.
 

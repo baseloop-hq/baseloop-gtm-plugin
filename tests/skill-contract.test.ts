@@ -145,8 +145,12 @@ describe("skill contract", () => {
       "baseloop-gtm",
       "baseloop-gtm-build",
       "baseloop-gtm-diagnose",
+      "baseloop-gtm-inbound-enrichment",
+      "baseloop-gtm-outbound-outreach",
+      "baseloop-gtm-person-and-company-enrichment",
       "baseloop-gtm-plan",
       "baseloop-gtm-review",
+      "baseloop-gtm-score-and-route",
     ])
   })
 

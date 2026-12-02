@@ -1,4 +1,8 @@
+<!-- SYNC SOURCE: docs/reference-sources/cost-estimation.md. Run `bun run references:sync` to refresh. Do not edit directly. -->
+
 # Cost Estimation
+
+This file holds when to raise cost with the user and how to estimate the credits of a run. The start skill reads it before giving a cost or an estimate, the plan skill before the cost line of a plan, the build skill before the approval message for the full run.
 
 Estimate credit exposure before running workflows at scale, and explain the expected workflow quality or coverage benefits. Runtime action metadata is the starting point; rung testing is the confirmation step.
 
@@ -10,11 +14,23 @@ Use `list_actions` before estimating costs. Read each selected action's `creditC
 - `paid`: expected to consume credits per row, per result, or per run.
 - `variable`: cost depends on provider behavior, model choice, search depth, output size, number of returned contacts, or similar runtime factors.
 
-Treat `creditCostHint` as a planning hint, not a billable guarantee. If the action's `get_action_schema` guide describes cost behavior more specifically, include that in the estimate. If metadata is missing or unclear, call it out as unknown and test on a small rung before scale.
+Treat `creditCostHint` as a planning hint, not a billable guarantee: it gives no amount. For the amount, read `creditCost` in `get_action_schema` with the planned configuration in `input` (`amount` is the most a row reserves, `base` the typical bill where an action reserves more than it bills, `billing` the unit charged and what a run with no result costs, when the action reports it), and read the balance and the plan from `get_credit_balance`. If the action's guide describes cost behavior more specifically, include that in the estimate. If metadata is missing or unclear, call it out as unknown and test on a small rung before scale. Never quote a credit figure from memory or from a skill file.
+
+## When to Raise Cost With the User
+
+Check prices and the balance before every paid step, without making it a topic. Raise cost in three cases only:
+
+1. **The user asks.** Answer the question asked: a request for a run's cost is not a request for the whole balance.
+2. **The work is large.** When the planned run would use 10% or more of the credits available (`availableCredits` in `get_credit_balance`), give the estimate and ask before it runs. Judge the whole intended run, not each batch. Approval holds for that scope and that estimate: ask again only when either grows.
+3. **A real limit is in the way.** Not enough credits, an own-key allowance nearly used (`ownKeyRuns`), an action the plan does not include (`canAccess`, `minimumPlan`). Name the limit and the next step.
+
+The approval before a full run stays, whatever the cost: the user sees the 10-row results first. Under the 10% line, 1 sentence with the estimate is enough: no cost section and no price list.
+
+Only quote numbers a tool returned for the planned configuration. A price that is missing, null or incomplete is unknown, never zero and never free: say that the cost cannot be estimated yet and that the 1-row test will show it. Never multiply a per-row price by a row count unless you know how many rows will actually run the step.
 
 ## Estimation Protocol
 
-1. Call `list_actions` and annotate each planned action with `creditCostHint`.
+1. Call `list_actions` and annotate each planned action with `creditCostHint`, then read `creditCost` for each paid action from `get_action_schema`.
 2. Gate credit-consuming actions behind free filters, lookups, blocklists, and required upstream values when the gate preserves the promised workflow quality.
 3. Call `get_action_schema` for every credit-consuming action and read its `aiDescription`.
 4. Estimate Rung 1 from the planned single-row path.
