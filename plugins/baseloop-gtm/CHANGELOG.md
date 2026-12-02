@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.13.0](https://github.com/baseloop-hq/baseloop-gtm-plugin/compare/baseloop-gtm-v0.12.0...baseloop-gtm-v0.13.0) (2026-12-02)
+
+
+### Features
+
+* rebuild GTM guidance around focused workflow skills ([#49](https://github.com/baseloop-hq/baseloop-gtm-plugin/issues/49)) ([badce76](https://github.com/baseloop-hq/baseloop-gtm-plugin/commit/badce768c0de683fce2c2e3bc66f9a8c3f9c37f1))
+
+
+### Bug Fixes
+
+* update the OpenAI package and its review cases ([884f06e](https://github.com/baseloop-hq/baseloop-gtm-plugin/commit/884f06e6591a70c23c964b623c7a0397ac5bd011))
+
 ## [0.12.0](https://github.com/baseloop-hq/baseloop-gtm-plugin/compare/baseloop-gtm-v0.11.2...baseloop-gtm-v0.12.0) (2026-11-19)
 
 
