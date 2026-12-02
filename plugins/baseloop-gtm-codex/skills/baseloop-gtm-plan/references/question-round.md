@@ -6,15 +6,17 @@ How a plan's questions are asked: 1 round, the order, the words, and what is ask
 
 **1 round.** Ask from the topic table, in 1 round with the blocking question tool: the first 4 topics, by rank, that the request and the survey left open (each answered moves the next up). A topic with no rank is never asked at plan time.
 
+**The 4 is the tool's limit, not a target.** `AskUserQuestion` takes 4 questions in 1 call, each with 2 to 4 options. Another harness's blocking question tool can take fewer of either: read the limits from its schema, never assume them. Wherever these rules say 4 places or 4 options, use the active tool's limit. Still 1 call: a topic that finds no place ships as its default by Q2, the last by rank first, unless the core says which gives way.
+
 ## Q2
 
 The rest get no second round: each ships as its default, in its plan line, or waits where its topic says. The user corrects a default instead of answering another round of questions.
 
 ## Q3
 
-**Ask as written.** The header is the text before the colon, the recommended option comes first, and each option is its label: the text in quotes after it is the option's description. You may only drop a question, fill in the {names} from the survey, add a cost read live to a description and drop an option that does not apply, keeping 2 to 4. Text you write yourself in a question holds no builder word. No "You decide" option: the user can type another answer, which is followed as typed and read back in the plan in their words. An option applies only when chosen.
+**Ask as written.** The header is the text before the colon, the recommended option comes first, and each option is its label: the text in quotes after it is the option's description. You may only drop a question, fill in the {names} from the survey, add a cost read live to a description and drop an option that does not apply, keeping at least 2 and no more than the tool takes. Text you write yourself in a question holds no builder word. No "You decide" option: the user can type another answer, which is followed as typed and read back in the plan in their words. An option applies only when chosen.
 
-A topic with more options than the tool takes (4): leave out the last in the core's order, unless the request points at it: then the one before it goes. The tool's own "Other" still takes the one left out.
+A topic with more options than the tool takes (4 in `AskUserQuestion`): leave out the last in the core's order, unless the request points at it: then the one before it goes. The tool's own "Other" still takes the one left out.
 
 ## Q4
 

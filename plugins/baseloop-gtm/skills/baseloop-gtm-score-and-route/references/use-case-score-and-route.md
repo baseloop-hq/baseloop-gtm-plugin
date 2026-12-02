@@ -80,7 +80,7 @@ Ask from this table, in 1 round, as written, by the question-round rules of the 
 
 **The account's owner wins.** A lead at an account that is a customer, has an open deal or already has an owner goes to that owner, whatever the rule says. Read the account's state with the CRM lookup before the routing rule runs.
 
-**A lead is routed once.** The score may change every time a fact changes. The owner may not: a routed lead carries a Routed word and its date, and the routing step is gated on that word being empty, so a re-run or a re-score never takes a lead away from the rep working it. Re-routing is a request the user makes for a named slice.
+**A lead is routed once.** The score may change every time a fact changes. The owner may not: a routed lead carries a Routed word and its date, and the routing step is gated on that word being empty, so a re-run or a re-score never takes a lead away from the rep working it. So the score and the owner are 2 writes: the score, tier and reason go to the CRM for every scored record and again when they change, and only the owner write and its task are gated on Routed. Re-routing is a request the user makes for a named slice.
 
 **Setting the owner overwrites a routing-critical property.** The plan names it in its Run Intent, and the build shows real sample rows with the proposed owner next to the current one and waits for the user's approval before the full write (the CRM know-how, "The sample before a CRM write is a data review, not a smoke test").
 
@@ -134,13 +134,14 @@ Continues in: depths 1 to 4, below
 | Field | Action | Gate | Cost | Purpose |
 |---|---|---|---|---|
 | Routed already | formula on the row's Routed word, or the CRM's own owner property read by the lookup | | free | a lead with an owner or a Routed word is never routed again |
-| Write | the CRM update (`hubspot_update_object` by record id, `ignoreBlanks` on): score, tier, reason, owner | To route AND not Routed already, after the sample review | free | owner ids from the CRM's own list; the owner is written only where the record has none |
-| Task | `hubspot_create_engagement`, a task on the owner with the reason in the body | the write succeeded AND no task for this routing yet | free | one task per routing, keyed so a re-run creates no second one |
-| Alert | `slack_send_message_to_channel` to the owner, only when the Destination answer names Slack | a helper saying the task was created this cycle; with no CRM write, To route AND not Routed already | free | after the record where there is one; alone when the user asked for Slack only |
+| Score write | the CRM update (`hubspot_update_object` by record id, `ignoreBlanks` on): score, tier, reason, never the owner | Score not empty, after the sample review | free | every scored record, with or without an owner and routed before or not, so a record that keeps its owner still gets its score and a re-score reaches the CRM |
+| Owner write | a second CRM update by record id, `ignoreBlanks` on: the owner only | To route AND not Routed already, after the sample review | free | owner ids from the CRM's own list; the owner is written only where the record has none |
+| Task | `hubspot_create_engagement`, a task on the owner with the reason in the body | the Owner write succeeded AND no task for this routing yet | free | one task per routing, keyed so a re-run creates no second one |
+| Alert | `slack_send_message_to_channel` to the owner, only when the Destination answer names Slack | a helper saying the task was created this cycle; with no Owner write, To route AND not Routed already | free | after the record where there is one; alone when the user asked for Slack only |
 | Routed | formula or a written date | | free | the word and the date that stop a second routing |
 | Result | formula | | free | adds Routed, Kept with owner |
 
-With no CRM connected, or when the user did not ask for the CRM, the Write and the Task are not built: depth 3 is a view per rep filtered on the Owner column, and the Routed word lives on the row.
+With no CRM connected, or when the user did not ask for the CRM, the Score write, the Owner write and the Task are not built: depth 3 is a view per rep filtered on the Owner column, and the Routed word lives on the row.
 
 **Depth 4, hand the routed leads to outreach.** Only on request. On LinkedIn: a Send to sequence column (`linkedin_outreach`) gated on Routed and the tier, created and configured by the agent and switched on by a person. A column feeds exactly one sequence, so a sequence per tier or per owner is one column per sequence, each gated on its own tier or owner (the channel rule). On email: the connected sequencer's add-to-campaign action with a per-row campaign. The gates on an add: a LinkedIn add needs the profile URL and the name parts, never an email; an email add is gated on a verified merged email and on the row not being empty, because some tools accept an empty lead, and their duplicate checks stay strict: Allow Duplicate Leads Across Campaigns off on lemlist and Smartlead, Skip if in Any Campaign on for Instantly. Every add also follows "Do-not-contact, and the gates in front of every add" in the outreach know-how, which the plan skill reads for every plan that contacts people.
 

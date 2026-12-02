@@ -90,7 +90,9 @@ When no section fits, look for the symptom in the titles of the index `pitfalls.
 
 ## Phase 2: Diagnose
 
-No error found (no failed cell or run): say so with what was checked (column, rows, runs), name what empty cells are (not run yet, or a run condition not met) and ask where the user sees the problem. Never run a column to look for an error.
+A run that succeeded can still be the problem: a wrong value, a duplicate row or record, nothing found, no rows in the destination. When the user named such a result, or Phase 1 showed one, diagnose it below like a failure, with the rows that show it as the evidence.
+
+No error found (no failed cell or run, and no wrong, duplicate or missing result either): say so with what was checked (column, rows, runs), name what empty cells are (not run yet, or a run condition not met) and ask where the user sees the problem. Never run a column to look for an error.
 
 Present findings to the user:
 
