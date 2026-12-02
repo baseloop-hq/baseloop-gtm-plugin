@@ -56,6 +56,8 @@ describe("OpenAI restricted build", () => {
           expect(text).toContain("Do not load an outbound skill")
         }
       }
+      const start = await fs.readFile(path.join(root, "skills/baseloop-gtm/SKILL.md"), "utf8")
+      expect(start).toContain('"build me a lead list" or "who should I reach out to", with no campaign or message asked, is a list: `baseloop-gtm-plan`')
       const manifest = await readJson<Manifest>(path.join(root, ".codex-plugin/plugin.json"))
       expect(manifest.description).toContain("8 skills")
       expect(manifest.description).toContain("not included")

@@ -3,6 +3,8 @@ import os from "node:os"
 import path from "node:path"
 
 const OUTBOUND = "baseloop-gtm-outbound-outreach"
+const LIST_ROW = '| Outbound: a campaign to a list of accounts or people (or a bare "find people", "build me a lead list" or "who should I reach out to") | `baseloop-gtm-outbound-outreach` |'
+const LIST_ROW_RESTRICTED = '| Outbound: a campaign to a list of accounts or people | outbound campaign planning (not included in this package). A bare "find people", "build me a lead list" or "who should I reach out to", with no campaign or message asked, is a list: `baseloop-gtm-plan` |'
 const SCOPE = "This OpenAI-directory package supports data preparation, enrichment, scoring, CRM workflows and review. Outbound campaign planning, campaign enrolment and message drafting are not included. If requested, explain this limit and offer to prepare a reviewed data table instead. Do not load an outbound skill or use another skill to perform the excluded work."
 
 export async function stageOpenAiPackage(source: string, readme: string): Promise<string> {
@@ -19,6 +21,11 @@ export async function stageOpenAiPackage(source: string, readme: string): Promis
         continue
       }
       let text = await fs.readFile(file, "utf8")
+      if (relative === path.join("baseloop-gtm", "SKILL.md")) {
+        // A list with no campaign or message asked stays in scope: it goes to the plan skill.
+        if (!text.includes(LIST_ROW)) throw new Error("Start skill routing row for list requests not found")
+        text = text.replace(LIST_ROW, LIST_ROW_RESTRICTED)
+      }
       text = text.replaceAll(`\`${OUTBOUND}\``, "outbound campaign planning (not included in this package)")
       text = text.replace(/\[[^\]]*\]\([^)]*messages\.md\)/g, "message drafting (not included in this package)")
       text = text.replaceAll("`messages.md`", "message drafting (not included in this package)")

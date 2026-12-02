@@ -111,6 +111,7 @@ Continues in: depths 1 to 4, below
 |---|---|---|---|---|
 | Disqualified | formulas on the row's own values, plus `lookup_single_record` on the blocklist table | | free | one word per disqualifier; any word stops every paid step and the route |
 | Account state | the CRM lookup on the account (`hubspot_lookup_object`, or the lookup the connected CRM has): owner, lifecycle, open deals | a CRM is connected | free | a customer or an open deal is Kept with owner and never scored for routing |
+| Record owner | the lead's own record in the CRM: the owner property that came with the import, else a CRM lookup on the lead's record id or email (`hubspot_lookup_object`, or the lookup the connected CRM has) | a CRM is connected | free | the lead's own current owner, which is not the account's: a contact can have an owner at an account with none, and the reverse |
 | Facts present | formula per criterion | | free | Known or Unknown for each fact the criteria read; the count of Unknowns |
 | Missing facts | `waterfall_company_enrichment` (Find company profile) or `waterfall_contact_enrichment` (Find person profile) for a fact a profile holds, else one `parallel_research` call with typed outputs | not Disqualified AND the fact is Unknown AND the user agreed to fill gaps | a profile paid per find, the research paid per row, free on the org's own key | only the facts a criterion reads, never a general enrichment |
 | Judgment criteria | `custom_ai_agent`, web search off, one column per criterion or one call with one output per criterion | not Disqualified AND the facts it reads are Known | paid per row, free on the org's own model key | one word from a closed list and one sentence of reason per criterion; never a number |
@@ -126,15 +127,14 @@ Continues in: depths 1 to 4, below
 | Tier | formula on the score against the agreed thresholds | Score not empty | free | the band; the thresholds are read back to the user after the 10-row test |
 | Routing key | formula: the territory, segment or turn the rule uses | Tier in scope | free | the value the routing table is read with; for turns, a formula on a stable identifier |
 | Owner from the rule | `lookup_single_record` into the routing table on the key | Routing key not empty | free | the owner's id and name; a key that maps to nothing writes No owner, never an empty that skips in silence |
-| Owner | formula | | free | the account's owner where Account state has one, else the owner from the rule |
+| Owner | formula | | free | the lead's own owner where Record owner has one, else the account's owner where Account state has one, else the owner from the rule. A lead that has an owner shows that owner here, so it stays in that rep's view |
 | Result | formula | | free | adds To route, No owner, Below the line |
 
 **Depth 3, the write and the alert.**
 
 | Field | Action | Gate | Cost | Purpose |
 |---|---|---|---|---|
-| Record owner | the lead's own record in the CRM: the owner property that came with the import, else a CRM lookup on the lead's record id or email (`hubspot_lookup_object`, or the lookup the connected CRM has) | a CRM is connected | free | the lead's own current owner, which is not the account's: a contact can have an owner at an account with none, and the reverse |
-| Routed already | formula on the row's Routed word, or on Record owner | | free | a lead with an owner of its own or a Routed word is never routed again. The account's owner (Account state) decides who gets a lead, never whether it was routed |
+| Routed already | formula on the row's Routed word, or on Record owner (depth 1) | | free | a lead with an owner of its own or a Routed word is never routed again. The account's owner (Account state) decides who gets a lead, never whether it was routed |
 | Score write | the CRM update (`hubspot_update_object` by record id, `ignoreBlanks` on): score, tier, reason, never the owner | Score not empty, after the sample review | free | every scored record, with or without an owner and routed before or not, so a record that keeps its owner still gets its score and a re-score reaches the CRM |
 | Owner write | a second CRM update by record id, `ignoreBlanks` on: the owner only | To route AND not Routed already, after the sample review | free | owner ids from the CRM's own list; the owner is written only where the record has none |
 | Task | `hubspot_create_engagement`, a task on the owner with the reason in the body | the Owner write succeeded AND no task for this routing yet | free | one task per routing, keyed so a re-run creates no second one |
