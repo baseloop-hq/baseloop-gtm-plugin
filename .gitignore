@@ -28,3 +28,4 @@ docs/plans/
 
 # Local user-runtime config (when introduced)
 .baseloop-gtm/*.local.yaml
+

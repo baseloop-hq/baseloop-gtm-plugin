@@ -22,14 +22,16 @@ Do not hand-edit the per-skill copies. CI (`release:validate`) fails on drift wi
 
 ```json
 {
-  "pitfalls.md": ["baseloop-gtm-review", "baseloop-gtm-diagnose", "baseloop-gtm", "baseloop-gtm-build"],
-  "error-patterns.md": ["baseloop-gtm-diagnose", "baseloop-gtm-build", "baseloop-gtm-review", "baseloop-gtm"],
-  "workflow-patterns.md": ["baseloop-gtm-plan", "baseloop-gtm"],
-  "platform-discovery.md": ["baseloop-gtm-plan", "baseloop-gtm-build", "baseloop-gtm-review", "baseloop-gtm-diagnose", "baseloop-gtm"],
+  "pitfalls.md": ["baseloop-gtm", "baseloop-gtm-build", "baseloop-gtm-review", "baseloop-gtm-diagnose"],
+  "workflow-patterns.md": ["baseloop-gtm", "baseloop-gtm-plan", "baseloop-gtm-build"],
   "transport.md": ["baseloop-gtm", "baseloop-gtm-plan", "baseloop-gtm-build", "baseloop-gtm-review", "baseloop-gtm-diagnose"],
-  "solutions-schema.md": ["baseloop-gtm", "baseloop-gtm-build", "baseloop-gtm-diagnose"]
+  "area-crm.md": ["baseloop-gtm", "baseloop-gtm-plan", "baseloop-gtm-build", "baseloop-gtm-review", "baseloop-gtm-diagnose"],
+  "rules-plan.md": ["baseloop-gtm-plan"],
+  "chain-people.md": ["baseloop-gtm-person-and-company-enrichment", "baseloop-gtm-outbound-outreach", "baseloop-gtm-inbound-enrichment"]
 }
 ```
+
+The example shows 6 of the 37 entries. 2 files in this directory are not in the registry: `interaction-method.md` (the full Interaction Method block, injected into the start skill's `SKILL.md`) and `interaction-method-pointer.md` (the short pointer injected into every other `SKILL.md`).
 
 Adding a new shared reference:
 1. Create the file in this directory.
