@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/baseloop-hq/baseloop-gtm-plugin/compare/marketplace-v0.12.0...marketplace-v0.13.0) (2026-12-02)
+
+
+### Features
+
+* rebuild GTM guidance around focused workflow skills ([#49](https://github.com/baseloop-hq/baseloop-gtm-plugin/issues/49)) ([badce76](https://github.com/baseloop-hq/baseloop-gtm-plugin/commit/badce768c0de683fce2c2e3bc66f9a8c3f9c37f1))
+
 ## [0.12.0](https://github.com/baseloop-hq/baseloop-gtm-plugin/compare/marketplace-v0.11.2...marketplace-v0.12.0) (2026-11-19)
 
 
