@@ -133,7 +133,8 @@ Continues in: depths 1 to 4, below
 
 | Field | Action | Gate | Cost | Purpose |
 |---|---|---|---|---|
-| Routed already | formula on the row's Routed word, or the CRM's own owner property read by the lookup | | free | a lead with an owner or a Routed word is never routed again |
+| Record owner | the lead's own record in the CRM: the owner property that came with the import, else a CRM lookup on the lead's record id or email (`hubspot_lookup_object`, or the lookup the connected CRM has) | a CRM is connected | free | the lead's own current owner, which is not the account's: a contact can have an owner at an account with none, and the reverse |
+| Routed already | formula on the row's Routed word, or on Record owner | | free | a lead with an owner of its own or a Routed word is never routed again. The account's owner (Account state) decides who gets a lead, never whether it was routed |
 | Score write | the CRM update (`hubspot_update_object` by record id, `ignoreBlanks` on): score, tier, reason, never the owner | Score not empty, after the sample review | free | every scored record, with or without an owner and routed before or not, so a record that keeps its owner still gets its score and a re-score reaches the CRM |
 | Owner write | a second CRM update by record id, `ignoreBlanks` on: the owner only | To route AND not Routed already, after the sample review | free | owner ids from the CRM's own list; the owner is written only where the record has none |
 | Task | `hubspot_create_engagement`, a task on the owner with the reason in the body | the Owner write succeeded AND no task for this routing yet | free | one task per routing, keyed so a re-run creates no second one |
