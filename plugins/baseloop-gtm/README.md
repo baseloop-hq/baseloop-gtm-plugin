@@ -72,11 +72,12 @@ Enrichment and other paid steps spend your Baseloop credits. The skills test on 
 Workflows can process names, business emails, phone numbers and professional profiles.
 
 - **Sources.** Depending on the action and configuration, results come through Baseloop enrichment services, third-party enrichment providers, LinkedIn-related sources, and customer-connected CRMs or imported files. Freshness and verification depend on the action and its settings. The privacy policy describes data processing and retention.
-- **Lawful use.** For customer-controlled workspace data, Baseloop generally acts as a processor or service provider under the applicable customer agreement and data processing addendum. Customers must establish the appropriate lawful basis and meet the messaging rules that apply to their use. Availability of a contact does not by itself authorize outreach. The [privacy policy](https://baseloop.io/privacy-policy) explains Baseloop's processing and rights procedures.
+- **Lawful use.** For customer-controlled workspace data, Baseloop generally acts as a processor or service provider under the applicable customer agreement and data processing addendum. Customers use this data for business-to-business sales on the basis of legitimate interest (GDPR Art. 6(1)(f)): the customer is the data controller, and Baseloop processes the data on their behalf. Customers must also meet the messaging rules that apply to their use. Availability of a contact does not by itself authorize outreach. The [privacy policy](https://baseloop.io/privacy-policy) explains Baseloop's processing and rights procedures.
 - **Rights and opt-out requests.** Contact **dpo@baseloop.io**, the address in the published privacy policy, to request access, correction or deletion, or to object to processing. For a customer's campaign, also use its unsubscribe or opt-out channel. These are requests handled under the policy, not a promise of automatic deletion or global suppression.
 
 ### Outreach safeguards
 
+- Each organization has a do-not-contact list. A person on it is never contacted again from that organization's LinkedIn accounts: their sequence stops and a pending connection request is withdrawn.
 - The skills check do-not-contact and suppression information before campaign enrolment and treat a request to stop as an opt-out, not as a later follow-up.
 - Email is sent through the customer's connected sequencer, whose unsubscribe and suppression controls also apply.
 - The agent may configure a LinkedIn sequence and show sample messages, but a person enables and starts sending in Baseloop.
