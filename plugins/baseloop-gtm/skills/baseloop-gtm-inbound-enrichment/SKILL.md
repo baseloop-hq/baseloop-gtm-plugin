@@ -60,6 +60,8 @@ The rows below are invented, to show the shape of the result. They are not searc
 
 ## How to run it
 
+Before taking the request, read [use-case-inbound-enrichment-questions.md](./references/use-case-inbound-enrichment-questions.md) for this plugin's question topics and plan lines. Those interaction instructions stay here; the core supplies workflow knowledge.
+
 1. Read the core, [use-case-inbound-enrichment.md](./references/use-case-inbound-enrichment.md), before you plan or build. It holds the topics, the recipes, the depths, the tables and the gates of this use case, and where this use case stops. A pointer that only tells this use case apart from a neighbouring one is not a reason to open that skill.
 2. Load the `baseloop-gtm-plan` skill now, unless it is loaded: never show a plan without it, because it reads each step's guide and cost from the product. Follow its phases with the core. That skill holds the method: survey the workspace, ask the questions, show the short plan, hand over to the build. The topics come from the core. After the answers, read the files the table below names.
 3. Present the plan and wait for the user.

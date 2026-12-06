@@ -1,3 +1,5 @@
+<!-- SYNC SOURCE: docs/reference-sources/prospecting-recipes.md. Run `bun run references:sync` to refresh. Do not edit directly. -->
+
 # The recipes of Person and company enrichment
 
 10 ways into this use case. A recipe names its chain and adds only its own columns: the topics and the gates are in the core, the chains in their own files. The Person and company enrichment skill uses 1 recipe per request, after the answers: the one whose "When to use" line fits what the request starts from.

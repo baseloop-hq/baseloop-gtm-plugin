@@ -43,7 +43,7 @@ What it needs. Building costs no credits and needs no connected LinkedIn account
 
 **For action-based sources** (HubSpot import, LinkedIn import):
 1. Check `get_action_schema` for source-specific sampling controls such as `recordLimit`, `maxJobs`, list selection, criteria, or selected properties.
-2. Configure sampling in the source field input when needed; do not create placeholder rows for source imports.
+2. Configure sampling in the source field input when needed; never seed blank rows to trigger source imports.
 3. Call `run_field` with only the new table ID and the source field ID. Omit `runAction` and `selectedIds`; source imports execute as `entire_set` internally and create or update their own rows.
 4. `wait_for_run` and inspect `sourceImportSummary` when available. Imports run 10 to 30+ minutes and `processing` with 0 rows is normal: a `wait_for_run` timeout (2 minutes) is not a failure, so wait again. Never `cancel_run` or re-run a healthy import; a second `run_field` returns `RUN_IN_PROGRESS` with the running `runId`.
 5. `list_rows` to verify data was imported. Report row count to user.

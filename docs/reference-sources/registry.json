@@ -35,5 +35,22 @@
   "rules-plan.md": ["baseloop-gtm-plan"],
   "rules-build.md": ["baseloop-gtm", "baseloop-gtm-plan", "baseloop-gtm-build"],
   "rules-delivery.md": ["baseloop-gtm-plan", "baseloop-gtm-build"],
-  "chain-people.md": ["baseloop-gtm-person-and-company-enrichment", "baseloop-gtm-outbound-outreach", "baseloop-gtm-inbound-enrichment"]
+  "chain-people.md": ["baseloop-gtm-person-and-company-enrichment", "baseloop-gtm-outbound-outreach", "baseloop-gtm-inbound-enrichment"],
+  "use-case-prospecting.md": ["baseloop-gtm-person-and-company-enrichment"],
+  "prospecting-recipes.md": ["baseloop-gtm-person-and-company-enrichment"],
+  "prospecting-chain-crm.md": ["baseloop-gtm-person-and-company-enrichment"],
+  "prospecting-chain-companies.md": ["baseloop-gtm-person-and-company-enrichment"],
+  "use-case-outbound.md": ["baseloop-gtm-outbound-outreach"],
+  "outbound-block-personal-lines.md": ["baseloop-gtm-outbound-outreach"],
+  "outbound-block-list.md": ["baseloop-gtm-outbound-outreach"],
+  "outbound-recipe-from-signal.md": ["baseloop-gtm-outbound-outreach"],
+  "outbound-block-sequence.md": ["baseloop-gtm-outbound-outreach"],
+  "outbound-recipe-from-description.md": ["baseloop-gtm-outbound-outreach"],
+  "outbound-block-crm-log.md": ["baseloop-gtm-outbound-outreach"],
+  "outbound-recipe-from-people.md": ["baseloop-gtm-outbound-outreach"],
+  "outbound-block-offers.md": ["baseloop-gtm-outbound-outreach"],
+  "outbound-block-mobile.md": ["baseloop-gtm-outbound-outreach"],
+  "use-case-inbound-enrichment.md": ["baseloop-gtm-inbound-enrichment"],
+  "use-case-score-and-route.md": ["baseloop-gtm-score-and-route"],
+  "cost-reporting.md": ["baseloop-gtm", "baseloop-gtm-plan", "baseloop-gtm-build"]
 }

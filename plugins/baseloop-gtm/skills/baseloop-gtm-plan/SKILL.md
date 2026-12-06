@@ -16,6 +16,8 @@ First, load the `baseloop-gtm` start skill (in Claude Code: the Skill tool) unle
 
 A goal with a standard recipe needs that recipe and `rules-plan.md`. A goal with none also needs the know-how file of each step you cannot plan without. Files named here are in `references/`; the table at the end says when.
 
+When presenting row data back to the user in this plugin, redact PII (first initial + domain for emails, mask phone numbers, truncate names).
+
 ## What this skill never does
 
 **Do NOT create any tables or fields.** This skill is plan-only.
@@ -149,3 +151,5 @@ The short plan's closing line is the question: "build" to start, "details" for t
 | [plan-design.md](./references/plan-design.md) | no standard recipe: after the survey, before any question |
 | [the build rules](./references/rules-build.md), [the delivery rules](./references/rules-delivery.md), [the sources know-how](./references/area-sources.md), [the enrichment know-how](./references/area-enrichment.md), [the outreach know-how](./references/area-outreach.md), [the CRM know-how](./references/area-crm.md), [the AI research know-how](./references/area-ai-research.md), [the tables know-how](./references/area-tables.md) | no standard recipe: after the survey, before any question, both rules files and the know-how file of each step you cannot plan without. A standard recipe: 1 cited block. The outreach know-how: also every plan with an add (Phase 2) |
 | Patterns files: [index](./references/workflow-patterns.md), [sources](./references/patterns-sources.md), [enrichment](./references/patterns-enrichment.md), [CRM](./references/patterns-crm.md), [AI research](./references/patterns-ai-research.md), [tables](./references/patterns-tables.md), [qualification](./references/patterns-qualification.md), [inbound](./references/patterns-inbound.md), [more](./references/patterns-more.md) | when `use-cases.md` or `plan-design.md` names it |
+
+Read [cost-reporting.md](./references/cost-reporting.md) when deciding whether to show an estimate or ask for approval of the cost. It supplies this plugin's reporting policy alongside the shared estimation method.

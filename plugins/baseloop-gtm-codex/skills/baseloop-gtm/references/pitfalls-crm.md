@@ -16,7 +16,7 @@ Known failure modes when building Baseloop workflows. Each entry: symptom, cause
 - HubSpot enum property mismatch
 - Also read, from other areas
 
-**For runtime error diagnosis** (field failed, unexpected output, data not flowing), see `error-patterns.md` in this skill's references where it has one, or use the `baseloop-gtm-diagnose` skill.
+**For runtime error diagnosis** (field failed, unexpected output, data not flowing), read `error-patterns.md`.
 
 ---
 

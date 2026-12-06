@@ -144,3 +144,5 @@ Files named here are in `references/`. The area table links the rest.
 | [scaling-ladder.md](./references/scaling-ladder.md) | outside a build: before creating a column that writes outside the table; before running a column or a source import |
 | [extraction-fields.md](./references/extraction-fields.md) | reading a value out of a result |
 | [rules-build.md](./references/rules-build.md) | how to design a step (formula or AI, a gate, a merge): the section its contents list names |
+
+Read [cost-reporting.md](./references/cost-reporting.md) when deciding whether to show an estimate or ask for approval of the cost. It supplies this plugin's reporting policy alongside the shared estimation method.

@@ -25,6 +25,8 @@ Before you create or run a step, read the know-how file of its area. Read the in
 | AI research | [area-ai-research.md](./references/area-ai-research.md) | [pitfalls-ai-research.md](./references/pitfalls-ai-research.md) | [patterns-ai-research.md](./references/patterns-ai-research.md) |
 | Tables | [area-tables.md](./references/area-tables.md) | [pitfalls-tables.md](./references/pitfalls-tables.md) | [patterns-tables.md](./references/patterns-tables.md) |
 
+When presenting row data back to the user in this plugin, redact PII (first initial + domain for emails, mask phone numbers, truncate names).
+
 ## Input
 
 <build_plan>$ARGUMENTS</build_plan>
@@ -155,3 +157,5 @@ All in `references/`.
 | [cost-estimation.md](./references/cost-estimation.md) | before the full-run approval message |
 | `inline-diagnosis.md`, [error-patterns.md](./references/error-patterns.md) | a field fails at Rung 1; of `error-patterns.md` the matching section |
 | `solutions-schema.md` | Phase 0 |
+
+Read [cost-reporting.md](./references/cost-reporting.md) when deciding whether to show an estimate or ask for approval of the cost. It supplies this plugin's reporting policy alongside the shared estimation method.

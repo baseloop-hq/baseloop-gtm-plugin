@@ -4,7 +4,7 @@
 
 Most build mistakes are table mechanics, not GTM logic. This file holds how fields, formulas, sends, schedules and views really behave. Read it for a direct question or a small change to a table, and before planning, creating, running, reviewing or fixing a step of this area.
 
-Running fields follows the Scaling Ladder: 1 row, 10 rows, then the full run on approval.
+Running fields follows the host's approved sample and full-run limits. Verify the sample before widening it.
 
 ## Contents
 
@@ -63,7 +63,7 @@ Two kinds of field take a schedule: **source (import) fields** and **runnable ac
 2. Pass `schedule` in `create_table`'s `sourceField` for a new import, in `create_field` for a new action field, or in `update_field` for an existing field: `{ enabled: true, interval: 1, unit: "day", time: "08:00", timezone: "UTC" }`. `update_table` takes no schedule.
 3. For weekly: add `weekDays` (0=Sunday..6=Saturday) and keep `interval: 1`. A weekly schedule runs on those days every week; any other interval is refused. For monthly: add `monthDay` (1-31). `startsAt` (`YYYY-MM-DD`) delays the first fire.
 4. Timezone defaults to `"UTC"`. Always ask the user for their preferred timezone, do not guess.
-5. A scheduled action field re-runs **every row its run condition admits on every fire**, filled cells included, and reserves credits for every one of them: the run condition is the per-row gate that decides which rows each fire re-runs and pays for. State how many rows it admits per fire and the cost per fire, and get the user's approval, before switching one on. Prefer the longest interval that serves the use case.
+5. A scheduled action field re-runs **every row its run condition admits on every fire**, filled cells included, and reserves credits for every one of them: the run condition is the per-row gate that decides which rows each fire re-runs and pays for. State how many rows it admits per fire, estimate the spend internally, and follow the host's cost-presentation and approval rules before switching one on. Prefer the longest interval that serves the use case.
 6. `update_field` stores the schedule exactly as sent and fills every key left out with its default (daily, 00:00, UTC), so `{ enabled: false }` alone turns a weekly schedule into a paused daily one. To pause, resume or change a schedule, read the field's `schedule` from `get_table_schema` with `fieldId` and send it back whole with only the key that changes changed (`enabled` for a pause or a resume). These tools cannot remove a schedule, the user does that in the app.
 7. An organization has a limit on active schedules. When a switch-on is refused, the error says how many of how many are in use: report that to the user, and pause another schedule only if they ask.
 8. A schedule re-runs only its own column; schedules keep no order and never wait for each other. Schedule only the columns whose answer must be fresh every cycle (the import, a research call, a CRM read). Columns that only read other columns' output (formulas, sends, CRM writes) follow through `autoUpdateDependents` (new imported rows through `autoRunOnNewRow`), never with their own schedule: never stagger downstream schedules. A fire is skipped while a manual or scheduled run of that column is in progress.

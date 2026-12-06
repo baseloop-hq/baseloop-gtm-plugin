@@ -41,7 +41,7 @@ HubSpot Import → Enrich & Qualify → Qualified Companies → All Leads
 | 3 | Employee Distribution | `baseloop_send_http_request` | LinkedIn enrichment `notNull` | Employee distribution by country |
 | 4 | Country Employee Counts | `custom_ai_agent` | distribution `notNull` | Extract country list from distribution data |
 | 5 | Office Location Counter | `custom_ai_agent` | LinkedIn enrichment `notNull` | Count offices per country |
-| 6 | Employee Movements | `custom_ai_agent` | distribution `notNull` | Headcount movement analysis |
+| 6 | Employee Movements | `custom_ai_agent` | distribution `notNull` | Employee movement analysis |
 | 7 | Segment Classification | `custom_ai_agent` | LinkedIn enrichment `notNull` | Classify company segment |
 | 8 | Staff Qualification | formula | — | at or above the threshold = Qualified |
 | 9 | Country Count | formula | — | Count countries |

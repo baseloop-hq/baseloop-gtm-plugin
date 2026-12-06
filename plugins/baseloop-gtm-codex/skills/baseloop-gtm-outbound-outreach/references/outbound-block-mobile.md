@@ -1,3 +1,5 @@
+<!-- SYNC SOURCE: docs/reference-sources/outbound-block-mobile.md. Run `bun run references:sync` to refresh. Do not edit directly. -->
+
 # Outbound block: mobile numbers
 
 The mobile and the call list: who is worth a call, the paid lookup and the list the team calls from. Read when the channel includes phone. It builds on the block "the list".

@@ -2,7 +2,7 @@
 
 Known failure modes when building Baseloop workflows, cut by area. Find the pitfall by its title, then open the file named beside it. The file is in this skill's references.
 
-**For runtime error diagnosis** (field failed, unexpected output, data not flowing), see `error-patterns.md` in this skill's references where it has one, or use the `baseloop-gtm-diagnose` skill.
+**For runtime error diagnosis** (field failed, unexpected output, data not flowing), read `error-patterns.md`.
 
 The table of run-condition operators, which every area that writes a gate needs, is inside "AND vs OR confusion in filters and autoRunConditions" in `pitfalls-tables.md`.
 
@@ -61,3 +61,7 @@ The table of run-condition operators, which every area that writes a gate needs,
 | Attempting to modify system fields | `pitfalls-tables.md` | |
 | Copying from a table with Input source creates plain fields on destination | `pitfalls-tables.md` | Also for: sources. |
 | Modifying an existing table without confirming with the user | `pitfalls-rules.md` | |
+
+| Stalling the build on a connection the user declined | `pitfalls-rules.md` | |
+
+| A scheduled refresh that the rest of the chain never follows | `pitfalls-tables.md` | |

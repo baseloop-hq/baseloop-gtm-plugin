@@ -1,3 +1,5 @@
+<!-- SYNC SOURCE: docs/reference-sources/outbound-block-personal-lines.md. Run `bun run references:sync` to refresh. Do not edit directly. -->
+
 # Outbound block: personal lines
 
 1 personal line per person, written from the data: the 3 shapes and the rules for a snippet. Read only when the user chose 1 personal line per person in the messages round. It builds on the block "the sequence".

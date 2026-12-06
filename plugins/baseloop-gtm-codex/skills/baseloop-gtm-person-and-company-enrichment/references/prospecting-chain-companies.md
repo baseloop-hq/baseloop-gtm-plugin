@@ -1,10 +1,12 @@
+<!-- SYNC SOURCE: docs/reference-sources/prospecting-chain-companies.md. Run `bun run references:sync` to refresh. Do not edit directly. -->
+
 # The companies chain: a list of companies comes in
 
 Chain B of Person and company enrichment: a list of companies verified and completed and, only when the user asks for it, the people found at each one. The Person and company enrichment skill uses it after the answers, when a list of companies comes in. Chain A is the people chain, the file `chain-people.md` of this skill: the people this chain finds continue there. How each step bills is in the core, under "The three chains". Depth 2 writes to the CRM: it is planned only when the user asked for the CRM, and runs after sample approval.
 
 ## Chain B. A list of companies comes in
 
-The recipe "people at a company list". When the user wants the companies themselves completed (industry, size, location, website) and has not asked for people, the chain stops at the account check below: one accounts table, the company profile and its fallback, the company columns read from them, and finding people named as an offer, never planned. When they ask for people at these companies, two tables, always: the accounts the rep brings, and the people table the find step writes into on its own. The campaign version of this job is Outbound. The named-account version (ABM) and the whole-CRM version (CRM enrichment) have no standard recipe.
+The recipe "people at a company list". When the user wants the companies themselves completed (industry, size, location, website) and has not asked for people, the chain stops at the account check below: one accounts table, the company profile and its fallback, the company columns read from them, and finding people named as an offer, never planned. When they ask for people at these companies, two tables, always: the accounts the rep brings, and the people table the find step writes into on its own. The campaign version of this job is Outbound. Named-account ABM and whole-CRM enrichment are different workflow scopes; use the host's corresponding route.
 
 **Depth 1, on the accounts table: verify the company, then find the people.** Find company profile runs first, from what the row holds. Only where it found nothing does an agent look for the company's LinkedIn page, and a second profile step runs from that page.
 
@@ -29,3 +31,5 @@ Every contact the find step creates already arrives with full name, name parts, 
 **Depth 2, the account in the CRM and the people written back.** On the accounts table: the company lookup on domain, name or company page, the create, the id. On the people table: a `lookup_single_record` back to the account row on the company LinkedIn URL pulls the company name, the domain and the CRM company id across, because people come back with their own stated employer rather than the account name. Then chain A from the first CRM check onward, and chain A depth 2's writes carrying the account's id. The people table never creates a company. Depths 3 and 4 are chain A's.
 
 Why chain B works: the email step is the real quality gate, because a novelty profile passes any title filter. A scrambled website or a wrong company page is repaired to the right company by the profile and its fallback, which is why the account check exists as a visible word instead of a silent skip. In Person and company enrichment a count of people per account is not built: the count was never the rep's decision.
+
+For several company sources feeding a shared accounts table, read the destination-mapping rules in `pitfalls-tables.md`: start the receiving table empty, run the first authorized send to create its mapped columns, then enable the approved auto-dedupe on the entity key before scaling.

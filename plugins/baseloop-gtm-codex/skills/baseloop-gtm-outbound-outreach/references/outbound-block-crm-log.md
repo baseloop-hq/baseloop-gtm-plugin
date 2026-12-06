@@ -1,3 +1,5 @@
+<!-- SYNC SOURCE: docs/reference-sources/outbound-block-crm-log.md. Run `bun run references:sync` to refresh. Do not edit directly. -->
+
 # Outbound block: CRM logging
 
 The second CRM check, the contact writes and the enrolment record. Read only when the user chose to log in the CRM. It builds on the block "the list".

@@ -1,3 +1,5 @@
+<!-- SYNC SOURCE: docs/reference-sources/outbound-block-offers.md. Run `bun run references:sync` to refresh. Do not edit directly. -->
+
 # Outbound block: offers
 
 What Outbound can offer on the tools that are connected, and what each offer needs. Read when the user asks for 1 of these offers, or when a block was built and the next offers are named.
@@ -13,4 +15,4 @@ What Outbound can offer on the tools that are connected, and what each offer nee
 | A memory of everyone ever worked, with a re-approach window | one table keyed on the profile URL |
 | The gap list back from the LinkedIn leg | on Baseloop's sequence, the not-accepted table of the block "the sequence"; with an outside tool, a named table its campaign writes the unreachable people into. An email pass on the people with no address can make them reachable |
 | Gate the email lookup on the LinkedIn accept | the sequence's handoff on accepted into a table where the email step runs (Baseloop's sequence), or the sequencer's connected event (an outside tool): on a LinkedIn-first campaign only the people who accepted are paid for |
-| Any sequencer without a native action | a view in the tool's import shape that the team loads; the HTTP action carries no connection, so an endpoint that needs a key is never called with the key in a field without the user's consent |
+| Any sequencer without a native action | a view in the tool's import shape that the team loads; a keyed HTTP endpoint uses an HTTP API account selected on the field, never a raw key in its config |

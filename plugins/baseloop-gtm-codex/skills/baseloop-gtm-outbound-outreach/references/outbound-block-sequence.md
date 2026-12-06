@@ -1,3 +1,5 @@
+<!-- SYNC SOURCE: docs/reference-sources/outbound-block-sequence.md. Run `bun run references:sync` to refresh. Do not edit directly. -->
+
 # Outbound block: the sequence
 
 The handoff to the outreach: the gates in front of every add, the LinkedIn sequence in Baseloop and the add to the email sequencer. Read when the channel includes LinkedIn or email. It builds on the block "the list".

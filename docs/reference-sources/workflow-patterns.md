@@ -66,3 +66,5 @@ Workflow recipes for common Baseloop GTM patterns, cut by topic. Find the patter
 | Dialer → Outreach Platform Feedback Loop | `patterns-outreach.md` | |
 | Real Reply Detection for Untracked Replies | `patterns-outreach.md` | |
 | Outreach Platform Category Update via API | `patterns-outreach.md` | |
+
+Read the figure and billing rule from `creditCost` on `get_action_schema`, with the planned `input`. Recipe cost labels describe the shape only and never override live metadata.
