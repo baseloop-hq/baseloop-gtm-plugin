@@ -1,12 +1,12 @@
 # Cost Estimation
 
-This file holds when to raise cost with the user and how to estimate the credits of a run. The start skill reads it before giving a cost or an estimate, the plan skill before the cost line of a plan, the build skill before the approval message for the full run.
+Estimate the planned work from live metadata and observed samples. The host controls cost presentation, sample limits and approval.
 
 Estimate credit exposure before running workflows at scale, and explain the expected workflow quality or coverage benefits. Runtime action metadata is the starting point; rung testing is the confirmation step.
 
 ## Runtime Cost Source
 
-Use `list_actions` before estimating costs. Read each selected action's `creditCostHint`:
+Use `list_actions` to discover actions. Compact catalogs may omit prices and capability details; read each selected action's `get_action_schema`, including `creditCostHint`:
 
 - `free`: expected to consume no Baseloop credits.
 - `paid`: expected to consume credits per row, per result, or per run.
@@ -14,28 +14,16 @@ Use `list_actions` before estimating costs. Read each selected action's `creditC
 
 Treat `creditCostHint` as a planning hint, not a billable guarantee: it gives no amount. For the amount, read `creditCost` in `get_action_schema` with the planned configuration in `input` (`amount` is the most a row reserves, `base` the typical bill where an action reserves more than it bills, `billing` the unit charged and what a run with no result costs, when the action reports it), and read the balance and the plan from `get_credit_balance`. If the action's guide describes cost behavior more specifically, include that in the estimate. If metadata is missing or unclear, call it out as unknown and test on a small rung before scale. Never quote a credit figure from memory or from a skill file.
 
-## When to Raise Cost With the User
-
-Check prices and the balance before every paid step, without making it a topic. Raise cost in three cases only:
-
-1. **The user asks.** Answer the question asked: a request for a run's cost is not a request for the whole balance.
-2. **The work is large.** When the planned run would use 10% or more of the credits available (`availableCredits` in `get_credit_balance`), give the estimate and ask before it runs. Judge the whole intended run, not each batch. Approval holds for that scope and that estimate: ask again only when either grows.
-3. **A real limit is in the way.** Not enough credits, an own-key allowance nearly used (`ownKeyRuns`), an action the plan does not include (`canAccess`, `minimumPlan`). Name the limit and the next step.
-
-The approval before a full run stays, whatever the cost: the user sees the 10-row results first. Under the 10% line, 1 sentence with the estimate is enough: no cost section and no price list.
-
-Only quote numbers a tool returned for the planned configuration. A price that is missing, null or incomplete is unknown, never zero and never free: say that the cost cannot be estimated yet and that the 1-row test will show it. Never multiply a per-row price by a row count unless you know how many rows will actually run the step.
-
 ## Estimation Protocol
 
-1. Call `list_actions` and annotate each planned action with `creditCostHint`, then read `creditCost` for each paid action from `get_action_schema`.
+1. Read `get_action_schema` with the planned inputs for each selected action, including its credit cost and billing rule.
 2. Gate credit-consuming actions behind free filters, lookups, blocklists, and required upstream values when the gate preserves the promised workflow quality.
 3. Call `get_action_schema` for every credit-consuming action and read its `aiDescription`.
-4. Estimate Rung 1 from the planned single-row path.
-5. Run Rung 1 and inspect actual outputs, fan-out counts, skipped rows, and any provider-specific behavior.
-6. Run Rung 2 on 10 rows and calculate observed credits per successful row when usage data is available.
-7. Estimate Rung 3 from observed pass rates and fan-out counts, not only from the original row count.
-8. Report the Rung 3 estimate, including expected quality or coverage gains from higher-confidence steps, and wait for explicit approval before full-scale execution.
+4. Estimate the first approved sample from its planned path.
+5. Run that sample and inspect actual outputs, fan-out counts, skipped rows, and any provider-specific behavior.
+6. Within the host's approved sample limit, calculate observed credits per successful row when usage data is available.
+7. Estimate the remaining approved scope from observed pass rates and fan-out counts, not only from the original row count.
+8. Keep the estimate available for budgeting. Follow the host's reporting and approval protocol before full-scale execution.
 
 ## Cost Shapes
 
@@ -48,28 +36,6 @@ Most workflow costs fall into a few shapes:
 
 Use the live action guide to identify which shape applies.
 
-## Example Estimate Format
-
-Use examples like this for user-facing plans:
-
-```text
-Rung 1 estimate: 1 company
-- Source import: creditCostHint free
-- Company enrichment: creditCostHint paid
-- Qualification formula: free
-- AI fallback: creditCostHint variable, gated on missing domain
-
-Rung 2 estimate: 10 companies
-- Expected paid runs: 10 enrichment runs
-- Expected variable runs: only rows missing domain after enrichment
-
-Rung 3 estimate: 1,000 companies
-- Estimate from Rung 2 observed pass rate and fallback rate
-- Requires approval before execution
-```
-
-Avoid static action credit lists in the plugin. If a user needs current costs, rely on backend metadata, action guides, and observed rung behavior.
-
 ## Outcome-Per-Credit Guidance
 
 1. Optimize for workflow outcome per credit, not simply the lowest-cost path.
@@ -80,3 +46,10 @@ Avoid static action credit lists in the plugin. If a user needs current costs, r
 6. Do company-level intelligence once, then propagate it to contact tables with `lookup_single_record`.
 7. Never re-run upstream AI fields just to fix downstream configuration. Re-run only the field whose configuration changed.
 8. Use `skipCellsWithData: true` when preserving existing good outputs. Re-running completed rows charges them again: after a config change, re-run only the test row with `skipCellsWithData: false`, and re-run completed rows only when the user asks, after stating how many rows will be charged again. Name the rows when you do: `first_one` or `custom_range` (`rowIds` for `run_fields`); a range re-run with the flag off is refused.
+
+## Measuring recorded spend
+
+**Chat also spends credits.** When reporting what a build or test cost, read `get_credit_balance`: `chatSpend` reports recorded chat credits separately from `list_runs` action spend. Label action-only numbers as such. Report conversation chat spend with its scope; organization totals may include other conversations. Never attribute either cumulative total to one test or add overlapping totals together. Without a before/after measurement for the same scope, the test's chat cost is unknown. The current reply and delayed usage writes may be missing, so say “recorded so far”, not final total. Missing `chatSpend` means unavailable, not free. When budgeting, leave room for continuing chat; do not promise the entire balance to actions or invent a fixed chat price.
+
+For spend over specific dates, pass the same `startDate` (inclusive) and `endDate` (exclusive), with timezone, to `list_runs` and `get_credit_balance`. Include the entire last requested day: Nov 9 through Nov 11 ends at midnight Nov 12. Use `list_runs.creditsUsed`, which covers every matching accessible run, not a sum of the returned page; `nextOffset` is for run details. These workflow costs belong to runs **started** in the window and include reservations for unfinished runs; they are not a ledger of charges posted in the window. Report recorded chat spend separately from `chatSpend.organization` for that date range. State that inaccessible or trashed tables are excluded from workflow totals; do not call that a complete organization billing total. An unavailable total is unknown, never zero.
+

@@ -61,6 +61,8 @@ The rows below are invented, to show the shape of the result. They are not searc
 
 ## How to run it
 
+Before taking the request, read [use-case-prospecting-questions.md](./references/use-case-prospecting-questions.md) for this plugin's question topics and plan lines. Those interaction instructions stay here; the core supplies workflow knowledge.
+
 1. Read the core, [use-case-prospecting.md](./references/use-case-prospecting.md), before you plan or build. It holds the topics, the gates, where this use case stops, and the table that says which chain and which recipe a request needs.
 2. Load the `baseloop-gtm-plan` skill now, unless it is loaded: never show a plan without it, because it reads each step's guide and cost from the product. Follow its phases. That skill holds the method: survey the workspace, ask the questions, show the short plan, hand over to the build. The topics come from the core. After the answers, read the files the table below names for this request, and no other file of this skill.
 3. Present the plan and wait for the user.

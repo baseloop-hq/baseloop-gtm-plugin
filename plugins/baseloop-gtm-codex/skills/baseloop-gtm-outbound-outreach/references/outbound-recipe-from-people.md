@@ -1,3 +1,5 @@
+<!-- SYNC SOURCE: docs/reference-sources/outbound-recipe-from-people.md. Run `bun run references:sync` to refresh. Do not edit directly. -->
+
 Recipe: from a list of people
 Use case: Outbound
 When to use: the user has a list of people, and the accounts do not exist.

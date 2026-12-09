@@ -1,3 +1,5 @@
+<!-- SYNC SOURCE: docs/reference-sources/prospecting-chain-crm.md. Run `bun run references:sync` to refresh. Do not edit directly. -->
+
 # The CRM chain: contacts come from the CRM
 
 Chain C of Person and company enrichment: contacts imported from the CRM, checked against their account before anything is spent, refreshed, judged on their real history and written back. The Person and company enrichment skill uses it after the answers, when the contacts come from the CRM. Its email step, the mobile and the extra facts are chain A's: the people chain, the file `chain-people.md` of this skill. How each step bills is in the core, under "The three chains". Depth 2 writes back to the CRM the contacts came from: it is planned when the request asks to work, follow up or revive them, and runs after sample approval. A request that only asks which contacts they are gets the table.

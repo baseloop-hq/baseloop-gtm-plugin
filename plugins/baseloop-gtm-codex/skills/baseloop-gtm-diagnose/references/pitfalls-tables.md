@@ -29,9 +29,10 @@ Known failure modes when building Baseloop workflows. Each entry: symptom, cause
 - Using boolean/number/select types for output fields or extraction fields
 - Attempting to modify system fields
 - Copying from a table with Input source creates plain fields on destination
+- A scheduled refresh that the rest of the chain never follows
 - Also read, from other areas
 
-**For runtime error diagnosis** (field failed, unexpected output, data not flowing), see `error-patterns.md` in this skill's references where it has one, or use the `baseloop-gtm-diagnose` skill.
+**For runtime error diagnosis** (field failed, unexpected output, data not flowing), read `error-patterns.md`.
 
 ---
 
@@ -55,7 +56,7 @@ Known failure modes when building Baseloop workflows. Each entry: symptom, cause
 
 **Fix:** Always start with an empty destination table created via `create_table` with no fields. The field mappings define the fields. Run the send on one row first: it creates the Input field and one column per mapping key. Then, with the user's approval, `set_auto_dedupe` on the entity key column (`keepRule: "oldest"`) before the full run.
 
-A second send whose mapping key matches the label of a column an earlier send created writes into that column, so several senders can feed one table. A column created by hand is never reused: the send adds a "(1)" copy beside it.
+A second send whose mapping key matches the label of a column an earlier send created writes into that column, so several senders can feed one table. A column created by hand is never reused: the send adds a "(1)" copy beside it. The tools enforce this: `create_field` refuses a plain column whose label is one of a sender's mapping keys, and refuses a send whose empty destination already holds such columns. A mapping key with the label of a column that another Send to table or `li_find_people_at_company` created writes into that column, so more senders can feed the same table.
 
 ---
 
@@ -87,7 +88,7 @@ A second send whose mapping key matches the label of a column an earlier send cr
 
 **Cause:** Re-ran an upstream Custom AI Agent field that already had correct data. AI is non-deterministic — it produces different results each run. Downstream Send to Table then creates new rows (from different AI output) while old rows remain.
 
-**Fix:** Only re-run the field whose *configuration* changed. Never re-run upstream fields to fix a downstream issue.
+**Fix:** Re-run only the field whose *configuration* changed; re-running upstream fields does not fix a downstream issue. When the user asks for an upstream re-run anyway, do it on the rows they name and warn once that AI output changes and downstream rows may duplicate.
 
 How a re-run of a `send_for_each_item` matches destination rows (`sourceConfig.sourceItemKey`) is under "Wrong sourceArrayPath in send_for_each_item".
 
@@ -126,7 +127,7 @@ In `send_for_each_item`, a re-run updates destination rows by item position unle
 
 **Cause:** Multi-record output was spread across numbered columns instead of rows. Slot columns cannot be enriched, deduplicated or synced as records.
 
-**Fix:** Produce the list in one `custom_ai_agent` column with a JSON Schema array (`outputFormat: "jsonSchema"`), then one Send to Table `send_for_each_item` into a child table, one row per candidate. Enrich, dedupe and sync there.
+**Fix:** Produce the list in one `custom_ai_agent` column with a JSON Schema array (`outputFormat: "jsonSchema"`), then one Send to Table `send_for_each_item` into a child table, one row per candidate. Enrich, dedupe and sync there. When the user asks for one column per candidate instead, build that after explaining the maintenance tradeoff.
 
 ---
 
@@ -136,7 +137,7 @@ In `send_for_each_item`, a re-run updates destination rows by item position unle
 
 **Cause:** Ran `run_field` with default `skipCellsWithData: true`, which skipped cells that already had data from the previous (wrong) configuration.
 
-**Fix:** After fixing a field config with `update_field`, re-run that field on named rows with `skipCellsWithData: false`: `custom_range` with one affected row ID (`first_one` only when that row is the first row) to check the fix (a range such as `first_ten` is refused with the flag off). Only that specific field, not upstream fields. Completed rows are paid for: re-run the remaining affected row IDs only when the user asks, after stating how many rows will be charged again.
+**Fix:** After fixing a field config with `update_field`, re-run that field on named rows with `skipCellsWithData: false`: `custom_range` with one affected row ID (`first_one` only when that row is the first row) to check the fix (a range such as `first_ten` is refused with the flag off). Only that specific field, not upstream fields. When the user asks for an upstream re-run anyway, do it on the rows they name after explaining the repeat charge. Completed rows are paid for: re-run the remaining affected row IDs only when the user asks, after stating how many rows will be charged again.
 
 ---
 
@@ -172,13 +173,15 @@ In `send_for_each_item`, a re-run updates destination rows by item position unle
 
 **Example failure mode:** A source column contains a mix of countries and cities. The agent creates a formula with many country and city names inside it to classify each value. This is inefficient and fragile because geography lists are large, overlapping, multilingual, and incomplete.
 
-**Fix:** Use a `custom_ai_agent` field for the classification and constrain the output. For mixed location values, ask the AI agent to return labels such as `country`, `city`, `region`, or `unknown`, plus a normalized value when confident. Gate it on the source field being `notNull`, test with `first_one` and `first_ten`, then use downstream formulas only for deterministic gates based on the AI output.
+**Fix:** Use a `custom_ai_agent` field for the classification and constrain the output. For mixed location values, ask the AI agent to return labels such as `country`, `city`, `region`, or `unknown`, plus a normalized value when confident. Gate it on the source field being `notNull`, test on the approved sample rows, then use downstream formulas only for deterministic gates based on the AI output.
 
 **Prevention:** Before creating a formula, ask: "Is this compact deterministic logic, a long but fixed list, or open-ended judgment?" A long but fixed list (countries, country or currency codes) stays free: normalise the value, match it in a formula or with `lookup_single_record` into a codes table, and send only the leftovers to AI. Values that need judgment get a gated AI classification field.
 
 ---
 
 ## AND vs OR confusion in filters and autoRunConditions
+
+**A field has exactly one `autoRunCondition`; each `update_field` replaces it whole.** Read the current condition, preserve its existing gates and send the complete merged condition. A send that routes on a verdict reads the Result word, never the producer's `hasNoError`.
 
 **Symptom:** Filter shows no rows when it should show some (or shows too many). AutoRunCondition skips rows that should execute, or runs on rows that should be skipped.
 
@@ -269,7 +272,7 @@ Use the correct operator `name` value (left field) when configuring rules:
 
 **Cause:** `autoRunOnNewRow` is `false` on the table (the default). Imports and Send to Table start a table's action fields only through `autoRunOnNewRow`.
 
-**Fix:** After verifying the workflow works end-to-end, switch `autoRunOnNewRow` on (`update_table`) for every source table whose new rows must move on: a scheduled import, or a Send to Table destination once the first send has created its Input field. New rows then run every action field with `autoRunEnabled: true`. Keep it off only on tables run by hand. `update_table` refuses it until the table has a source field and at least one runnable field.
+**Fix:** After verifying the workflow works end-to-end, and only when the user wants arriving rows processed on their own (a bounded test leaves it off), switch `autoRunOnNewRow` on (`update_table`) for every source table whose new rows must move on: a scheduled import, or a Send to Table destination once the first send has created its Input field. New rows then run every action field with `autoRunEnabled: true`. Keep it off only on tables run by hand. `update_table` refuses it until the table has a source field and at least one runnable field.
 
 ---
 
@@ -281,7 +284,7 @@ Use the correct operator `name` value (left field) when configuring rules:
 
 **Fix:** Before editing rows or running a field, read `table.autoUpdateDependents`. When it is on, change or run the upstream field, then follow the `auto_update` runs with `wait_for_run` instead of calling `run_field` on the dependents. In their progress, `skippedInputUnchanged` means the field it reads came back with the same value, so the row kept its result, and `skippedUpstreamFailed` means the field it reads failed. Neither costs credits. A failed upstream still creates the dependent's `auto_update` run: its rows close without running, keep their value and cost nothing.
 
-**Prevention:** Switch `autoUpdateDependents` on (`update_table`) only when the user asked for values to stay in sync, and say first that every change, manual edits included, spends credits on the dependent fields and can write to external systems. Fields with `autoRunEnabled: false` are never re-run by it.
+**Prevention:** Switch `autoUpdateDependents` on (`update_table`) only when the user asked for values to stay in sync, a recurring refresh whose later columns must follow it included, and say first that every change, manual edits included, spends credits on the dependent fields and can write to external systems. Action and AI fields with `autoRunEnabled: false` are left out of the re-run; formulas and extraction fields still update, because they are computed from their inputs rather than run.
 
 ---
 
@@ -301,7 +304,7 @@ Use the correct operator `name` value (left field) when configuring rules:
 
 **Cause:** Treated a category as a table instead of a column value.
 
-**Fix:** Put the category in a column of one table and let gates read it. Two planned tables with the same columns are one table with a type column. Exceptions: one small import table per source that sends on to the shared table, and per-status tables whose downstream columns differ.
+**Fix:** Put the category in a column of one table and let gates read it. Two planned tables with the same columns are one table with a type column. Exceptions: one small import table per source that sends on to the shared table, and per-status tables whose downstream columns differ. A user who asks for separate tables gets separate tables: explain the tradeoff once, then build what was asked.
 
 ---
 
@@ -315,7 +318,7 @@ Use the correct operator `name` value (left field) when configuring rules:
 
 **Prevention:**
 1. Create the action field first
-2. `run_field` on at least 1 row (Rung 1)
+2. `run_field` on at least 1 row
 3. `get_row_details` with the action field's `fieldId` — read the complete `fullValue`
 4. Derive the path from the actual JSON structure you see
 5. THEN wire the inline reference or create the extraction field
@@ -408,3 +411,15 @@ These pitfalls sit in another area's file and matter here too. The file is in th
 | Pitfall | File |
 |---|---|
 | Enriching recently contacted accounts | `pitfalls-enrichment.md` |
+## A scheduled refresh that the rest of the chain never follows
+
+**Symptom:** The scheduled column refreshes every week, but the judgment, the capture rows and the CRM tasks never change after the first build. Or the table carries a schedule on nearly every column, at fire times spaced a few minutes apart. Or the only schedule sits on a check in front of the research, and the research never refreshes after the first week.
+
+**Cause:** A schedule re-runs only its own column, and the columns that read it re-run only through the table's `autoUpdateDependents`. With the switch off, a build either stops at the one schedule, so everything downstream keeps its first answer, or gives every column its own schedule and spaces the times to imitate the order. Schedules do not wait for each other, so a slow research fire leaves the next column reading last week's evidence, and every fire re-runs every row whether anything changed. A cascade also reaches only the rows where the scheduled column's displayed value changed, so a schedule on a CRM check whose value rarely changes re-runs nothing behind it.
+
+**Fix:** Keep the import's own schedule, the schedule on each column whose answer must be fresh every cycle, the one on an action column that picks up an import's refresh and the one on the send that feeds a monitor when the user wants new records to join, and add one where such a column has none. Before pausing another outside read that matters only when a scheduled column changes, give it a run condition that reads that column (`notNull` on it), added to the rules it already has, so it rides the chain. Pause the others by sending each one's current `schedule` with `enabled: false` (`update_field`: a schedule sent with `enabled` alone resets its timing; the user removes them in the app), and switch `autoUpdateDependents` on with `update_table` after stating what else on the table it would re-run, or move the chain to a monitor table of its own. The next fire then runs the chain in dependency order, and a row whose scheduled value came back the same starts nothing downstream.
+
+**Prevention:** Read the scheduling and dependency rules in `area-tables.md`.
+
+---
+

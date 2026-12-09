@@ -1,3 +1,5 @@
+<!-- SYNC SOURCE: docs/reference-sources/use-case-score-and-route.md. Run `bun run references:sync` to refresh. Do not edit directly. -->
+
 # Score and route
 
 This is the core of the Score and route use case, with its 3 recipes in the same file. Use it when the leads or the accounts already exist (a table, a CRM view, or arrivals another recipe identified) and the team wants each one scored against its ICP and sent to the right rep, owner or sequence. The shared rules are not repeated here: the plan rules apply to taking the request, and the build rules, the CRM know-how and the delivery rules apply to the build. What follows is what changes when the output is a decision about who works which lead.
@@ -33,34 +35,14 @@ What they want back, in this order: a score a person can read and check, with th
 
 ## 2. Where Score and route stops
 
-- **Person and company enrichment** (skill `baseloop-gtm-person-and-company-enrichment`) completes the record. A score needs facts: when the rows lack the facts the criteria read, its chains run first, on the missing facts only.
-- **Inbound enrichment** (skill `baseloop-gtm-inbound-enrichment`) identifies a lead on arrival and carries its own fit word and owner rule. Use Score and route when the scoring and the routing are the request, or when they outgrow one fit word and one owner formula.
-- **TAM sourcing** (the whole market; has no standard recipe) builds the market and tiers it once. Score and route scores what already exists, as often as the facts change.
-- **Outbound** (skill `baseloop-gtm-outbound-outreach`) takes the leads Score and route routed into a sequence. Depth 4 here hands them over and adds no outreach logic of its own.
+- **Person and company enrichment** (person and company enrichment workflow) completes the record. A score needs facts: when the rows lack the facts the criteria read, its chains run first, on the missing facts only.
+- **Inbound enrichment** (inbound enrichment workflow) identifies a lead on arrival and carries its own fit word and owner rule. Use Score and route when the scoring and the routing are the request, or when they outgrow one fit word and one owner formula.
+- **TAM sourcing** (the whole market) builds the market and tiers it once. Score and route scores what already exists, as often as the facts change.
+- **Outbound** (outbound workflow) takes the leads Score and route routed into a sequence. Depth 4 here hands them over and adds no outreach logic of its own.
 
 ## 3. Taking the request
 
-The shared order is in the plan rules, "Take the request". What Score and route adds:
-
-1. **1 plain question comes after the survey and before the round, in chat**, unless the conversation already answered it: "What makes a lead a good one, and what rules one out?" When the request already holds 1 half, read that half back in 1 line and ask only the open half: "You said a good lead is {their words}. What rules a lead out?" When it holds both, ask nothing. This is the plain question Score and route marks as asked before its round: a free answer in the user's own words, never a topic with options, and with no default. It decides the criteria, the fact each one reads, and the disqualifiers that stop a lead whatever its points. There is no saved company profile these tools can read, and a score with no stated criteria is a guess with decimals.
-2. **What the survey looks for among the connected tools:** the CRM the owners live in, Slack, the email sequencer, and `list_outreach_senders` when a LinkedIn sequence is the destination.
-3. **Read the rows by their values.** For every criterion the user names, find the column that holds its fact and count how many rows have it. A criterion with no fact behind it is a gap to fill or a criterion to drop. The gap is said in the plan and is not filled unless the user says so: "{n} leads have no {fact}: I look it up only if you say so." Rows that are not in a table at plan time (the recipe "CRM records", or a source the user still has to name) are counted on the first import, and the line has no number: "Where a lead has no {fact}, I look it up only if you say so."
-
-Ask from this table, in 1 round, as written, by the question-round rules of the plan skill. When the plain question was asked, the round has 3 places. A table the survey found that fits the request is the reuse choice of those rules and takes 1 place; the first open topics take the rest. With Owner, Destination and Tiers open, Repeat ships as its default line. A topic that finds no place ships as its default, in its plan line.
-
-| Rank | Header: ask, as written | Options, recommended first | What it decides (never shown) | Default, and the plan's line |
-|---|---|---|---|---|
-| 1 | Owner: Who gets which lead? | 1 person (Recommended) "Leads go to 1 person, unless their company already has an owner. You give me the name." / By territory or segment "Each territory or segment has its own rep. You tell me who covers which." / Reps in turn "Each lead goes to the next rep on a list of names you give me." | The routing rule: the account's owner, a territory, a segment, a named list of reps in turn, or one default owner. The account's owner comes first under every option ("The account's owner wins"). What the user gives becomes the rows of the routing table | The account's owner where the account is in play, else one named default owner. The plan's line is the description of the first option, or of the option chosen. With option 2 or 3, add: "A lead at a company that already has an owner goes to that owner." No CRM connected: the words about the company's owner are left out |
-| 2 | Destination: Where does a routed lead land? | Several allowed: In {CRM}, with a task for the owner (Recommended) "The owner, the score, the tier and the reason go on the lead in {CRM}, and the owner gets a task with the reason. Only after you approve sample leads." (no CRM connected: A list per rep in Baseloop "Each rep gets their own list of leads in Baseloop. This always happens.") / A Slack message "The owner gets a Slack message with the lead and the reason." / A LinkedIn sequence "The routed leads go into a LinkedIn sequence in Baseloop. You switch it on. I never send." / A {sequencer} campaign "The routed leads are added to your {sequencer} campaign, after you approve sample leads." | The owner property and a task in the CRM, a Slack message, a view per rep, a LinkedIn sequence in Baseloop, a campaign in the email sequencer. Only what the user asked for or chose is planned: a request that names where the leads land answers it exactly as asked, and nothing is added. The owner and the task in {CRM} are writes the customer must have asked for or chosen; without them the owner stays on the row, with a list per rep in Baseloop. Slack shows only when Slack is connected, the campaign only when an email sequencer is. A LinkedIn sequence or a campaign plans depth 4, and the plan asks who must never be contacted when no topic already answered it | When the request names no destination: the owner and a task in the connected CRM; a view per rep when no CRM is connected. The description of each option chosen is the plan's line. The CRM not chosen: "Each rep gets their own list of leads in Baseloop. Nothing is written to {CRM}." |
-| 3 | Tiers: How many tiers, and what happens to each? | 3 tiers (Recommended) "The best leads are routed now. The middle ones go on a list for later. The rest are left alone." / 2 tiers "The best leads are routed now. The rest go on a list for later." | The bands and what each one triggers. A tier that triggers nothing is dropped. The thresholds are read back to the user after the 10-row test | 3: the top one routed now, the middle one into a view for later, the bottom one left alone. The plan's line is the description of 3 tiers, or of the option chosen, then: "I show you how 10 leads spread over the tiers before anything is routed." |
-| 4 | Repeat: Does it run again? | Once (Recommended) "I score and route the leads that are in the list now." / On every new lead "Each new lead that comes into the list is scored and routed. A lead that was routed is never routed again." / On every new lead, and when the data changes "The same. A lead's score is also updated when its data changes. Its owner stays." | Once on a list, or on every new row and every changed fact. Once: the recipe "a list in a table" or "CRM records". The other 2: the recipe "on arrival" | Once. "I score them once. Tell me if new leads should be scored as they arrive." The other 2: the option's description is the plan's line |
-| no rank, never asked | Keep owner: which leads are never reassigned | not a question | Customers, open deals, records that already have an owner, a blocklist. It always holds ("The account's owner wins", "A lead is routed once"). A list of companies the user gives becomes the blocklist table the Disqualified column reads | A lead with an owner keeps it; customers and open deals go to their account's owner. The plan's line is fixed: "Leads with an owner, customers and open deals stay with their owner." When the user gives a list of companies to leave out, add: "Leads at companies on your list are left out: not scored, not routed." |
-
-**The plan lines and the short plan.** Every plan line here is subject to the plan skill's short plan rule: its first sentence is its short form, the rest is for the full plan, and what that rule keeps (the approval before a write, who starts a send) is never cut. 3 lines always go in the short plan, whole, because each could make the user say no: Keep owner's line, Repeat's default line and the gap line of step 3.
-
-**Weights** are not asked: equal weights unless the user gives others. The full plan says so.
-
-**"I need from you"**, in this order: the table or the CRM list that holds the leads, when the survey found none that fits; the names for the Owner answer (1 name, who covers which territory, or the reps who take turns); the properties the score is written to, for the recipe "CRM records"; last, as an offer: "A list of companies to leave out, if you have one."
+Use the confirmed source, targeting, outputs, exclusions and destination. Read actual rows and connected platforms before choosing the chain. The host controls how missing requirements are gathered, how the plan is presented and how sample approval is obtained.
 
 ## 4. What changes for Score and route
 
@@ -72,7 +54,7 @@ Ask from this table, in 1 round, as written, by the question-round rules of the 
 
 **A disqualifier beats any number of points.** Competitor, existing customer, a country the team does not sell in, a blocklisted account: each is a gate in front of the score, with its own Result word. Name the rule that always wins, or a lead with every point and one disqualifier is routed to an AE.
 
-**A tier is a band from the score, computed by formula, and it gates something.** The route, the alert and the sequence each read the tier. Read the distribution on the 10-row test and again on the full run: a top tier holding most of the list is a label, not a decision, and the thresholds move before anything is routed.
+**A tier is a band from the score, computed by formula, and it gates something.** The route, the alert and the sequence each read the tier. Read the distribution on the approved sample and again on the full run: a top tier holding most of the list is a label, not a decision, and the thresholds move before anything is routed.
 
 **Routing is a table, not a prompt.** One routing table holds the rule as rows: the territory, segment or tier on one side, the owner on the other. The lead's row reads it with `lookup_single_record`. Owner ids come from the CRM (`resolve_action_options` on the owner property), never typed from memory and never a hardcoded id in a formula. Changing who covers a territory is then an edit to one row, by the user.
 
@@ -124,7 +106,7 @@ Continues in: depths 1 to 4, below
 
 | Field | Action | Gate | Cost | Purpose |
 |---|---|---|---|---|
-| Tier | formula on the score against the agreed thresholds | Score not empty | free | the band; the thresholds are read back to the user after the 10-row test |
+| Tier | formula on the score against the agreed thresholds | Score not empty | free | the band; the thresholds are read back to the user after the approved sample |
 | Routing key | formula: the territory, segment or turn the rule uses | Tier in scope | free | the value the routing table is read with; for turns, a formula on a stable identifier |
 | Owner from the rule | `lookup_single_record` into the routing table on the key | Routing key not empty | free | the owner's id and name; a key that maps to nothing writes No owner, never an empty that skips in silence |
 | Owner | formula | | free | the lead's own owner where Record owner has one, else the account's owner where Account state has one, else the owner from the rule. A lead that has an owner shows that owner here, so it stays in that rep's view |
@@ -162,7 +144,7 @@ Use case: Score and route
 When to use: new rows keep coming
 Continues in: the depths of "a list in a table", run on each new row
 
-New rows keep coming: an import on a schedule, a webhook source, or rows another table sends in. Then the recipe "a list in a table" with `autoRunOnNewRow` on, so each arriving row runs the chain, and with the routing gated on Routed already so the schedule never reassigns. When the arrivals are raw signups that still need identifying, Inbound enrichment (skill `baseloop-gtm-inbound-enrichment`) runs first and Score and route starts from its enriched row. A score that must follow changing facts recomputes by itself, because it is formulas; the columns that fetch those facts are the ones that take a schedule.
+New rows keep coming: an import on a schedule, a webhook source, or rows another table sends in. Then the recipe "a list in a table" with `autoRunOnNewRow` on, so each arriving row runs the chain, and with the routing gated on Routed already so the schedule never reassigns. When the arrivals are raw signups that still need identifying, Inbound enrichment (inbound enrichment workflow) runs first and Score and route starts from its enriched row. A score that must follow changing facts recomputes by itself, because it is formulas; the columns that fetch those facts are the ones that take a schedule.
 
 ### Offers on connected tools
 

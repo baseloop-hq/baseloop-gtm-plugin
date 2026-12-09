@@ -1,3 +1,5 @@
+<!-- SYNC SOURCE: docs/reference-sources/outbound-recipe-from-description.md. Run `bun run references:sync` to refresh. Do not edit directly. -->
+
 Recipe: from a description
 Use case: Outbound
 When to use: the people are described ("CROs at Series B SaaS in DACH") and no list exists.

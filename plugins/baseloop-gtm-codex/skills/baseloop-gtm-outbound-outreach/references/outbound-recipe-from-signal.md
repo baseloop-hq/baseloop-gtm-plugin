@@ -1,3 +1,5 @@
+<!-- SYNC SOURCE: docs/reference-sources/outbound-recipe-from-signal.md. Run `bun run references:sync` to refresh. Do not edit directly. -->
+
 Recipe: from a post or signal
 Use case: Outbound
 When to use: the people did something (a post, an event, a signal): they engaged with a post, an ad or a page, or they hired, raised or opened an office.
@@ -11,7 +13,7 @@ This recipe starts from people or companies that already sit in a table with the
 - **A row carries no company.** It holds the person's name, profile link and headline, and the post. The customer check of the block "the list" (Account state) reads the company, so the Current company row below runs before it: a paid step, in the plan as "I find each person's current company."
 - **1 post or a feed.** A request for 1 post that is already out is a one-time list: no end date, and the End date topic is not asked. A request for everyone who engages from now on is a feed, with the End date topic. The import's schema names no schedule: read its run mode live before the plan says how often it runs.
 
-Any other source (a hire, a funding round, a job posting, a page visit, a CRM flag, a tool posting a webhook) needs a signal monitor, which has no standard recipe.
+Any other source (a hire, a funding round, a job posting, a page visit, a CRM flag, a tool posting a webhook) needs a signal monitor.
 
 What changes against the block "the list", and why: the row carries the event, and the event writes the first line. Read every like and comment that person made on that post, pick the latest, and return one type word and a sentence that never quotes the comment. Where the signal is the offer, as it is for a staffing seller reading a job posting, the event is the whole reason to write: qualify on it, write the personal line from it, and never research past it. When the signal is a company, the people step of the block "the list" runs first with the event as context. The repeat key is the event, not a date window: the person plus the post, the company plus the event. Where the feed already carries someone else's verdict, read it or replace it and say which: two judges on one row, disagreeing, with only one of them gating anything, is a decision nobody made.
 

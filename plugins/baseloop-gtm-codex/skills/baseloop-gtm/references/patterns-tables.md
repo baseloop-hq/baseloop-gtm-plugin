@@ -17,7 +17,7 @@ See "Downstream table not auto-processing new rows" in `pitfalls-tables.md` (hel
 
 ### autoUpdateDependents Strategy
 - **Off by default, and off for one-shot enrichment tables.** It re-runs the columns that depend on a cell when its displayed value changes through `update_row`, a grid edit, or a field run (scheduled runs included), and every re-run spends credits. An import refresh and a Send to Table landing never trigger it, and a change visible only in `fullValue` (or its extraction columns) starts nothing.
-- **On for tables whose values must stay in sync after the first run**, such as a scheduled research or CRM-read column that feeds a CRM update. Switch it on with `update_table` only after the user has heard the credit consequence.
+- **On for tables whose values must stay in sync after the first run**, such as a scheduled research or CRM-read column that feeds a CRM update. Switch it on with `update_table` only within the approved recurring scope, following the host's cost-presentation rules.
 - **Schedule chains**: A schedule re-runs only its own column, and schedules keep no order. Schedule each column whose answer must be fresh every cycle (the import, a research call, a CRM read); columns that only read other columns' output (formulas, sends, CRM writes) follow through `autoUpdateDependents`, never with their own schedule. A scheduled action field runs every row its run condition admits, filled cells included: the run condition is the per-row gate.
 
 ---

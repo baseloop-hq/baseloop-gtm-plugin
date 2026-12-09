@@ -11,7 +11,7 @@ How to read a value out of an action's result: an inline path, or an extraction 
 For every action that produces structured output (HubSpot Lookup, `baseloop_send_http_request`, enrichment, AI agents, `lookup_single_record`, email finders, etc.):
 
 1. Create the action field. Do NOT wire references to its nested data yet.
-2. At Rung 1 (first run on 1 row), inspect the `fullValue` with `get_row_details` using the action field's `fieldId`.
+2. On the first approved sample row, inspect the `fullValue` with `get_row_details` using the action field's `fieldId`.
 3. Derive paths from the actual JSON structure you see, never from documentation or assumption.
 
 ## Two ways to reference nested data
@@ -55,4 +55,4 @@ The most common manifestation: a `hubspot_lookup_object` field whose display out
 
 - Inline paths: after wiring, run the consumer on 1 row and confirm the resolved value matches what you saw in `fullValue`. An empty result means the path is wrong; re-inspect the real data instead of guessing again.
 - Extraction fields: `create_field` and `update_field` report `matchedRows`, `sample` and `availablePaths`. Fix a wrong path in place with `update_field` on `extractionPath`: the id, name and every reference survive, and existing rows re-extract in the same call. Never delete and recreate the column, and never re-run the source to fill an extraction column.
-- Extraction fields: before moving to Rung 2, verify every one uses `type: "text"`. No booleans. No numbers. No selects. Grep `get_table_schema` output if unsure.
+- Extraction fields: before widening the approved sample, verify every one uses `type: "text"`. No booleans. No numbers. No selects. Grep `get_table_schema` output if unsure.

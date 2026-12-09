@@ -69,6 +69,8 @@ On LinkedIn the Result stays Listed: once a person has started the column, the S
 
 ## How to run it
 
+Before taking the request, read [use-case-outbound-questions.md](./references/use-case-outbound-questions.md) for this plugin's question topics and plan lines. Those interaction instructions stay here; the core supplies workflow knowledge.
+
 1. Read the core, [use-case-outbound.md](./references/use-case-outbound.md), before you plan or build. It holds the job, where Outbound stops, the topics to ask, the rules every campaign keeps and which files a request needs.
 2. Follow the already-loaded plan skill. The topics come from the core. After the answers, read the files the table below names for this request, and no other file of this skill.
 3. Present the plan and wait for the user.

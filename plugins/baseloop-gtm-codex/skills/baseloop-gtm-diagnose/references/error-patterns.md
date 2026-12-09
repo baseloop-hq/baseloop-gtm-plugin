@@ -19,6 +19,7 @@ Error signatures observed in Baseloop workflow runs, mapped to root causes and f
 - Filter or autoRunCondition uses wrong AND/OR combinator
 - Extraction field returns null despite action succeeding
 - Enrichment returns partial or no data
+- Successful execution with incorrect results
 
 **For preventive guidance** (how to avoid errors when building), see `pitfalls.md`.
 
@@ -201,7 +202,7 @@ Error signatures observed in Baseloop workflow runs, mapped to root causes and f
 - External HTTP/API actions vary by provider rate limits and response time.
 - Native enrichment latency varies by provider and lookup complexity.
 
-Use the action's current `get_action_schema` guide and observed Rung 1/Rung 2 runtime to decide polling interval and timeout.
+Use the action's current `get_action_schema` guide and observed sample runtime to decide polling interval and timeout.
 
 **Fix:**
 - Slow but progressing: wait. Web search AI fields can take 30-60 seconds per row.
@@ -248,6 +249,8 @@ Use the action's current `get_action_schema` guide and observed Rung 1/Rung 2 ru
 ---
 
 ## Filter or autoRunCondition uses wrong AND/OR combinator
+
+A field has exactly one `autoRunCondition`, and each `update_field` replaces it whole. Read the current condition, preserve its gates and send the complete merged condition.
 
 **Seen in:** View filter shows no rows (or too many rows). AutoRunCondition skips rows that should run, or runs on rows that should be skipped.
 
@@ -312,3 +315,9 @@ Use the action's current `get_action_schema` guide and observed Rung 1/Rung 2 ru
 - Email or phone needed: add `waterfall_email_enrichment` or `waterfall_phone_enrichment`
 - Provider issue: wait and re-run
 - Sparse data: this is expected for some profiles -- no fix needed, just gate downstream fields on the specific field they need
+
+## Successful execution with incorrect results
+
+A run that succeeded can still be the problem: a wrong value, a duplicate row or record, nothing found, no rows in the destination. When the user named such a result, or inspection showed one, diagnose it like a failure, with the rows that show it as evidence. Check the requested destination as well as the producing field.
+
+Only report that no error was found when neither execution failures nor evidence of wrong, duplicate or missing results was found. Say what was checked and ask for the missing example. Never run a paid column merely to look for an error.

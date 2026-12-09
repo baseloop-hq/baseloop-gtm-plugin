@@ -4,7 +4,7 @@
 
 Known failure modes when building Baseloop workflows. Each entry: symptom, cause, fix. The other topics are listed in `pitfalls.md`, the index.
 
-**For runtime error diagnosis** (field failed, unexpected output, data not flowing), see `error-patterns.md` in this skill's references where it has one, or use the `baseloop-gtm-diagnose` skill.
+**For runtime error diagnosis** (field failed, unexpected output, data not flowing), read `error-patterns.md`.
 
 ---
 
@@ -16,7 +16,7 @@ Known failure modes when building Baseloop workflows. Each entry: symptom, cause
 
 **Example failure mode:** Agent created a field, immediately ran it on the full table, then created the next field and ran that on the full table too. By the time a HubSpot API error was discovered at the final step, hundreds of credits had been spent and many CRM records had been created, including duplicates and invalid entries.
 
-**Fix:** Follow the Scaling Ladder (`scaling-ladder.md`). On action fields, always pass `runAction`. Always: `first_one` → `first_ten` → full scale (user approval required). For tables with >100 rows, use `list_row_ids` to paginate through all row IDs, then batch them through `run_fields` with `rowIds` (max 100 per batch). Use `hasNotRun` or `hasError` filters to only target unprocessed rows.
+**Fix:** Follow the host's sample limits and approval protocol. On action fields, always pass `runAction` or explicit row IDs. Verify the sample before widening to the approved scope. For tables with >100 rows, use `list_row_ids` to paginate through all row IDs, then batch them through `run_fields` with `rowIds` (max 100 per batch). Use `hasNotRun` or `hasError` filters to only target unprocessed rows.
 
 **Prevention:** Pass `runAction` on every action-field `run_field` (omitted, it runs `first_ten`). A source field takes no `runAction`: `run_field` refuses `selectedIds` or anything but `entire_set` there, so size an import through its own config (`maxContacts`, `maxEngagements`, a record limit) set low for the first run. Watch for `first_hundred` on small datasets: it runs everything if the table has <100 rows. For large tables, always use the `list_row_ids` → batch pattern instead of relying on `first_hundred`.
 
@@ -71,3 +71,16 @@ These pitfalls sit in another topic's file and matter here too. The file is in t
 | Pitfall | File |
 |---|---|
 | Running the wrong field after a config fix | `pitfalls-tables.md` |
+
+## Stalling the build on a connection the user declined
+
+**Symptom:** The user says they will not connect LinkedIn or HubSpot now, the build stops, and every later "continue" re-asks for the connection or ends blocked on it again while the rest of the plan stays unbuilt.
+
+**Cause:** A required connection was treated as a stop for the whole plan instead of for the steps that need it, and the user's answer was not carried into the next turn.
+
+**Fix:** Build and run everything that does not need the connection, create the dependent steps configured but unrun, and end blocked naming the one connection. After the user declines it, those steps leave the phase: finish the rest, list them under what is still owed, and do not ask again.
+
+**Prevention:** Read `connectionMode` per action: `required` blocks that action, `optional` blocks nothing (`li_find_people_at_company` runs on Baseloop credits). A missing connection is one line in the ending, never the ending itself.
+
+---
+

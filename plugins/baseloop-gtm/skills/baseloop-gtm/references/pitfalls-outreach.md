@@ -4,7 +4,7 @@
 
 Known failure modes when building Baseloop workflows. Each entry: symptom, cause, fix. The other areas are listed in `pitfalls.md`, the index.
 
-**For runtime error diagnosis** (field failed, unexpected output, data not flowing), see `error-patterns.md` in this skill's references where it has one, or use the `baseloop-gtm-diagnose` skill.
+**For runtime error diagnosis** (field failed, unexpected output, data not flowing), read `error-patterns.md`.
 
 ---
 
@@ -70,7 +70,7 @@ This replaces N enrollment fields with 3 formulas + 1 enrollment field. Add new 
 
 **Cause:** Reply classification happens in Baseloop but the outreach platform doesn't know about it. The platform continues the sequence because its lead category wasn't updated.
 
-**Fix:** After reply classification, write the category back to the outreach platform and pause the sequence. No built-in action updates a lead's category, so this is a `baseloop_send_http_request` field that POSTs to the platform's API, set up with the user's consent because its key is stored in the field. Use a formula to map category names to the API's numeric IDs. Gate on reply classification being complete.
+**Fix:** After reply classification, write the category back to the outreach platform and pause the sequence. No built-in action updates a lead's category, so this is a `baseloop_send_http_request` field that POSTs to the platform's API, authenticated through a connected HTTP API account, with the external write approved before it runs. Use a formula to map category names to the API's numeric IDs. Gate on reply classification being complete.
 
 ---
 

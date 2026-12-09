@@ -63,6 +63,8 @@ The rows below are invented, to show the shape of the result. They are not searc
 
 ## How to run it
 
+Before taking the request, read [use-case-score-and-route-questions.md](./references/use-case-score-and-route-questions.md) for this plugin's question topics and plan lines. Those interaction instructions stay here; the core supplies workflow knowledge.
+
 1. Read the core, [use-case-score-and-route.md](./references/use-case-score-and-route.md), before you plan or build. It holds the topics, the 3 recipes, the depths, the tables and the gates of this use case, and where this use case stops.
 2. Load the `baseloop-gtm-plan` skill now, unless it is loaded: never show a plan without it, because it reads each step's guide and cost from the product. Follow its phases. That skill holds the method: survey the workspace, ask the questions, show the short plan, hand over to the build. The topics come from the core. The core holds the 3 recipes too: no other file of this skill is read after the answers.
 3. Present the plan and wait for the user.
